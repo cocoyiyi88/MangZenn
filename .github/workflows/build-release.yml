@@ -23,7 +23,7 @@ jobs:
         uses: actions/checkout@v4
 
       - name: Set up JDK 17
-        uses: actions/setup-java@v4
+        uses: actions/setup-java@v5
         with:
           distribution: 'temurin'
           java-version: '17'
@@ -95,4 +95,4 @@ jobs:
             Signed Android release APK (`com.cocoyiyi88.mangzenn`).
 
             - Download `MangZenn-${{ github.ref_name }}.apk` below or via [MangZenn Website](https://cocoyiyi88.github.io/MangZenn/).
-            - Based on Kotatsu (`KotatsuApp/Kotatsu`), licensed under GPL-3.0.
+            - Based on Kotatsu (`KotatsuApp/Kotatsu`) and Kotatsu-Redo (`Kotatsu-Redo/Kotatsu-Redo`), licensed under GPL-3.0.

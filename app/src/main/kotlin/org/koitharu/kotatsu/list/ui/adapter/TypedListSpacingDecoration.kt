@@ -38,6 +38,7 @@ class TypedListSpacingDecoration(
 			ListItemType.HEADER,
 			ListItemType.FEED,
 			ListItemType.EXPLORE_SOURCE_LIST,
+			ListItemType.SOURCE_REPLACEMENT,
 			ListItemType.MANGA_SCROBBLING,
 			ListItemType.MANGA_LIST,
 				-> outRect.set(0)
@@ -65,6 +66,8 @@ class TypedListSpacingDecoration(
 			ListItemType.NAV_ITEM,
 			ListItemType.CHAPTER_LIST,
 			ListItemType.INFO,
+			ListItemType.DISCOVER_RANKED,
+			ListItemType.DISCOVER_ROW,
 			null,
 				-> outRect.set(0)
 

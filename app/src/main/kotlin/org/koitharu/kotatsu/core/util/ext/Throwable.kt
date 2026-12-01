@@ -17,9 +17,11 @@ import org.acra.ktx.sendWithAcra
 import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.BuildConfig
 import org.koitharu.kotatsu.R
+import java.io.EOFException
 import org.koitharu.kotatsu.core.exceptions.BadBackupFormatException
 import org.koitharu.kotatsu.core.exceptions.CaughtException
 import org.koitharu.kotatsu.core.exceptions.CloudFlareBlockedException
+import org.koitharu.kotatsu.core.exceptions.CloudFlareException
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.EmptyHistoryException
 import org.koitharu.kotatsu.core.exceptions.EmptyMangaException
@@ -99,7 +101,9 @@ private fun Throwable.getDisplayMessageOrNull(resources: Resources): String? = w
     is ZipException -> resources.getString(R.string.error_corrupted_zip, this.message.orEmpty())
     is SQLiteFullException -> resources.getString(R.string.error_no_space_left)
     is UnsupportedFileException -> resources.getString(R.string.text_file_not_supported)
-    is BadBackupFormatException -> resources.getString(R.string.unsupported_backup_message)
+    is BadBackupFormatException -> resources.getString(
+        if (cause is EOFException) R.string.backup_file_incomplete else R.string.unsupported_backup_message,
+    )
     is FileNotFoundException -> parseMessage(resources) ?: message
     is AccessDeniedException -> resources.getString(R.string.no_access_to_file)
     is NonFileUriException -> resources.getString(R.string.error_non_file_uri)
@@ -157,6 +161,32 @@ fun Throwable.getDisplayIcon(): Int = when (this) {
     is InteractiveActionRequiredException -> R.drawable.ic_interaction_large
     else -> R.drawable.ic_error_large
 }
+
+/** Walks the exception cause chain and returns the first [CloudFlareException] found, or `null`. */
+fun Throwable.findCloudFlareException(): CloudFlareException? =
+    generateSequence(this) { it.cause?.takeIf { c -> c !== it } }
+        .filterIsInstance<CloudFlareException>()
+        .firstOrNull()
+
+/**
+ * `true` when the source answered "this title is gone": a 404, or a parser explicitly reporting the
+ * content as unavailable. Walks the cause chain, because loaders wrap parser errors in
+ * [CaughtException] / [WrapperIOException].
+ *
+ * Note this is deliberately narrower than [getDisplayMessage]'s 404 mapping: only errors that mean
+ * *the manga itself* is missing qualify, so callers can offer to look for it on another source.
+ */
+fun Throwable.isContentNotFound(): Boolean = generateSequence(this) { it.cause?.takeIf { c -> c !== it } }
+    .any { e ->
+        when (e) {
+            is NotFoundException,
+            is ContentUnavailableException -> true
+
+            is HttpException -> e.response.code == HttpURLConnection.HTTP_NOT_FOUND
+            is HttpStatusException -> e.statusCode == HttpURLConnection.HTTP_NOT_FOUND
+            else -> false
+        }
+    }
 
 fun Throwable.getCauseUrl(): String? = when (this) {
     is ParseException -> url

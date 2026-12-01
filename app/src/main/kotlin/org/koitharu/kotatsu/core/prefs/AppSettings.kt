@@ -41,6 +41,7 @@ import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
+import java.util.HashMap
 import java.util.concurrent.TimeUnit
 import javax.inject.Inject
 import javax.inject.Singleton
@@ -70,9 +71,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() {
 			val raw = prefs.getString(KEY_NAV_MAIN, null)?.split(',')
 			return if (raw.isNullOrEmpty()) {
-				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.FEED)
+				listOf(NavItem.HISTORY, NavItem.FAVORITES, NavItem.EXPLORE, NavItem.SOURCES, NavItem.FEED)
 			} else {
-				raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) }
+				withSourcesTab(raw.mapNotNull { x -> NavItem.entries.find(x) }.ifEmpty { listOf(NavItem.EXPLORE) })
 			}
 		}
 		set(value) {
@@ -87,6 +88,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isNavBarPinned: Boolean
 		get() = prefs.getBoolean(KEY_NAV_PINNED, false)
 
+	val isFloatingNavBar: Boolean
+		get() = if (prefs.contains(KEY_FLOATING_NAV)) {
+			prefs.getBoolean(KEY_FLOATING_NAV, false)
+		} else {
+			colorScheme == ColorScheme.EXPRESSIVE
+		}
+
 	val isMainFabEnabled: Boolean
 		get() = prefs.getBoolean(KEY_MAIN_FAB, true)
 
@@ -97,6 +105,11 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	var gridSizePages: Int
 		get() = prefs.getInt(KEY_GRID_SIZE_PAGES, 100)
 		set(value) = prefs.edit { putInt(KEY_GRID_SIZE_PAGES, value) }
+
+	/** The covers of the Explore tab, set apart from the library's: its charts are laid out closer together. */
+	var gridSizeDiscover: Int
+		get() = prefs.getInt(KEY_GRID_SIZE_DISCOVER, 100)
+		set(value) = prefs.edit { putInt(KEY_GRID_SIZE_DISCOVER, value) }
 
 	val isQuickFilterEnabled: Boolean
 		get() = prefs.getBoolean(KEY_QUICK_FILTER, true)
@@ -116,8 +129,6 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getEnumValue(KEY_LIST_MODE_FAVORITES, listMode)
 		set(value) = prefs.edit { putEnumValue(KEY_LIST_MODE_FAVORITES, value) }
 
-	val isTagsWarningsEnabled: Boolean
-		get() = prefs.getBoolean(KEY_TAGS_WARNINGS, true)
 
 	var isNsfwContentDisabled: Boolean
 		get() = prefs.getBoolean(KEY_DISABLE_NSFW, false)
@@ -142,9 +153,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_READER_DOUBLE_FOLDABLE, false)
 		set(value) = prefs.edit { putBoolean(KEY_READER_DOUBLE_FOLDABLE, value) }
 
+	var isReaderDoubleCoverPage: Boolean
+		get() = prefs.getBoolean(KEY_READER_DOUBLE_COVER_PAGE, false)
+		set(value) = prefs.edit { putBoolean(KEY_READER_DOUBLE_COVER_PAGE, value) }
+
 	@get:FloatRange(0.0, 1.0)
 	var readerDoublePagesSensitivity: Float
-		get() = prefs.getFloat(KEY_READER_DOUBLE_PAGES_SENSITIVITY, 0.5f)
+		get() = getFloatCompat(KEY_READER_DOUBLE_PAGES_SENSITIVITY, 0.5f).coerceIn(0f, 1f)
 		set(@FloatRange(0.0, 1.0) value) = prefs.edit { putFloat(KEY_READER_DOUBLE_PAGES_SENSITIVITY, value) }
 
 	val readerScreenOrientation: Int
@@ -169,6 +184,18 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderOptimizationEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_OPTIMIZE, false)
 
+	val isEInkFlashEnabled: Boolean
+		get() = prefs.getBoolean(KEY_EINK_FLASH, false)
+
+	val eInkFlashDuration: Int
+		get() = prefs.getInt(KEY_EINK_FLASH_DURATION, 300).coerceIn(100, 1000)
+
+	val eInkFlashEvery: Int
+		get() = prefs.getInt(KEY_EINK_FLASH_EVERY, 1).coerceAtLeast(1)
+
+	val eInkFlashColor: EInkFlashColor
+		get() = prefs.getEnumValue(KEY_EINK_FLASH_COLOR, EInkFlashColor.WHITE)
+
 	val readerControls: Set<ReaderControl>
 		get() = prefs.getStringSet(KEY_READER_CONTROLS, null)?.mapNotNullTo(EnumSet.noneOf(ReaderControl::class.java)) {
 			ReaderControl.entries.find(it)
@@ -190,6 +217,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val trackerFrequencyFactor: Float
 		get() = prefs.getString(KEY_TRACKER_FREQUENCY, null)?.toFloatOrNull() ?: 1f
 
+	/**
+	 * How often to run a background sync, in hours, or `0` to only sync when local data changes.
+	 * Applied by SyncController.updateSyncSchedule.
+	 */
+	val syncPeriodHours: Int
+		get() = prefs.getString(KEY_SYNC_PERIOD, null)?.toIntOrNull() ?: SYNC_PERIOD_DEFAULT
+
 	val isTrackerNotificationsEnabled: Boolean
 		get() = prefs.getBoolean(KEY_TRACKER_NOTIFICATIONS, true)
 
@@ -198,6 +232,14 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	val trackerDownloadStrategy: TrackerDownloadStrategy
 		get() = prefs.getEnumValue(KEY_TRACKER_DOWNLOAD, TrackerDownloadStrategy.DISABLED)
+
+	var isTrackerUnstuckMigrationDone: Boolean
+		get() = prefs.getBoolean(KEY_TRACKER_UNSTUCK_MIGRATION_V4, false)
+		set(value) = prefs.edit { putBoolean(KEY_TRACKER_UNSTUCK_MIGRATION_V4, value) }
+
+	var isTrackerProgressRefreshDone: Boolean
+		get() = prefs.getBoolean(KEY_TRACKER_PROGRESS_REFRESH_V1, false)
+		set(value) = prefs.edit { putBoolean(KEY_TRACKER_PROGRESS_REFRESH_V1, value) }
 
 	var notificationSound: Uri
 		get() = prefs.getString(KEY_NOTIFICATIONS_SOUND, null)?.toUriOrNull()
@@ -292,6 +334,15 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isDynamicShortcutsEnabled: Boolean
 		get() = prefs.getBoolean(KEY_SHORTCUTS, true)
 
+	/**
+	 * Keep adult manga out of the launcher's long-press shortcuts.
+	 *
+	 * Defaults to `true`, unlike the other per-surface NSFW switches: the home screen is visible to
+	 * anyone holding the phone, not just to whoever opened the app.
+	 */
+	val isShortcutsNsfwDisabled: Boolean
+		get() = prefs.getBoolean(KEY_SHORTCUTS_NO_NSFW, true)
+
 	val isUnstableUpdatesAllowed: Boolean
 		get() = prefs.getBoolean(KEY_UPDATES_UNSTABLE, false)
 
@@ -325,7 +376,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		}
 
 	var sourcesSortOrder: SourcesSortOrder
-		get() = prefs.getEnumValue(KEY_SOURCES_ORDER, SourcesSortOrder.MANUAL)
+		get() = prefs.getEnumValue(KEY_SOURCES_ORDER, SourcesSortOrder.SCORE)
 		set(value) = prefs.edit { putEnumValue(KEY_SOURCES_ORDER, value) }
 
 	var isSourcesGridMode: Boolean
@@ -336,18 +387,28 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getInt(KEY_SOURCES_VERSION, 0)
 		set(value) = prefs.edit { putInt(KEY_SOURCES_VERSION, value) }
 
+	/** Sources were added by parsers downloaded since the list of new ones was last looked at. */
+	var hasNewDownloadedSources: Boolean
+		get() = prefs.getBoolean(KEY_SOURCES_NEW_DOWNLOADED, false)
+		set(value) = prefs.edit { putBoolean(KEY_SOURCES_NEW_DOWNLOADED, value) }
+
+	/** Whether newer parsers than the app's own are looked for and taken in, see ParsersUpdater. */
+	val isParsersAutoUpdateEnabled: Boolean
+		get() = prefs.getBoolean(KEY_PARSERS_AUTO_UPDATE, true)
+
 	var isAllSourcesEnabled: Boolean
 		get() = prefs.getBoolean(KEY_SOURCES_ENABLED_ALL, false)
 		set(value) = prefs.edit { putBoolean(KEY_SOURCES_ENABLED_ALL, value) }
+
+	var activeSourcePresetId: Long
+		get() = getLongCompat(KEY_ACTIVE_SOURCE_PRESET, 0L)
+		set(value) = prefs.edit { putLong(KEY_ACTIVE_SOURCE_PRESET, value) }
 
 	val isPagesNumbersEnabled: Boolean
 		get() = prefs.getBoolean(KEY_PAGES_NUMBERS, false)
 
 	val screenshotsPolicy: ScreenshotsPolicy
 		get() = prefs.getEnumValue(KEY_SCREENSHOTS_POLICY, ScreenshotsPolicy.ALLOW)
-
-	val isAdBlockEnabled: Boolean
-		get() = prefs.getBoolean(KEY_ADBLOCK, false)
 
 	var userSpecifiedMangaDirectories: Set<File>
 		get() {
@@ -383,7 +444,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getEnumValue(KEY_DOWNLOADS_FORMAT, DownloadFormat.AUTOMATIC)
 
 	var isSuggestionsEnabled: Boolean
-		get() = prefs.getBoolean(KEY_SUGGESTIONS, false)
+		get() = prefs.getBoolean(KEY_SUGGESTIONS, true)
 		set(value) = prefs.edit { putBoolean(KEY_SUGGESTIONS, value) }
 
 	val isSuggestionsWiFiOnly: Boolean
@@ -422,8 +483,8 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	var readerColorFilter: ReaderColorFilter?
 		get() = runCatching {
 			ReaderColorFilter(
-				brightness = prefs.getFloat(KEY_CF_BRIGHTNESS, ReaderColorFilter.EMPTY.brightness),
-				contrast = prefs.getFloat(KEY_CF_CONTRAST, ReaderColorFilter.EMPTY.contrast),
+				brightness = getFloatCompat(KEY_CF_BRIGHTNESS, ReaderColorFilter.EMPTY.brightness),
+				contrast = getFloatCompat(KEY_CF_CONTRAST, ReaderColorFilter.EMPTY.contrast),
 				isInverted = prefs.getBoolean(KEY_CF_INVERTED, ReaderColorFilter.EMPTY.isInverted),
 				isGrayscale = prefs.getBoolean(KEY_CF_GRAYSCALE, ReaderColorFilter.EMPTY.isGrayscale),
 				isBookBackground = prefs.getBoolean(KEY_CF_BOOK, ReaderColorFilter.EMPTY.isBookBackground),
@@ -504,13 +565,36 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_WEBTOON_PULL_GESTURE, false)
 		set(value) = prefs.edit { putBoolean(KEY_WEBTOON_PULL_GESTURE, value) }
 
+	val isReaderEraseGestureEnabled: Boolean
+		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
+
+	/**
+	 * A saved layout's EXPLORE used to be the list of sources, which is now the SOURCES tab, so it gets
+	 * that tab beside the new screen, once. Removing it afterwards has to stick, hence the flag. A bar
+	 * already at the limit is left alone: adding one would push the reader's own last tab off the end, and
+	 * the Explore screen links to the same place.
+	 */
+	private fun withSourcesTab(items: List<NavItem>): List<NavItem> {
+		if (prefs.getBoolean(KEY_NAV_SOURCES_OFFERED, false)) {
+			return items
+		}
+		prefs.edit { putBoolean(KEY_NAV_SOURCES_OFFERED, true) }
+		val index = items.indexOf(NavItem.EXPLORE)
+		if (index < 0 || NavItem.SOURCES in items || items.size >= NAV_ITEMS_ALWAYS_FIT) {
+			return items
+		}
+		val updated = items.toMutableList().apply { add(index + 1, NavItem.SOURCES) }
+		mainNavItems = updated
+		return updated
+	}
+
 	@get:FloatRange(from = 0.0, to = 0.5)
 	val defaultWebtoonZoomOut: Float
 		get() = prefs.getInt(KEY_WEBTOON_ZOOM_OUT, 0).coerceIn(0, 50) / 100f
 
 	@get:FloatRange(from = 0.0, to = 1.0)
 	var readerAutoscrollSpeed: Float
-		get() = prefs.getFloat(KEY_READER_AUTOSCROLL_SPEED, 0f)
+		get() = getFloatCompat(KEY_READER_AUTOSCROLL_SPEED, 0f)
 		set(@FloatRange(from = 0.0, to = 1.0) value) = prefs.edit {
 			putFloat(
 				KEY_READER_AUTOSCROLL_SPEED,
@@ -598,6 +682,11 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		return prefs.getStringSet(KEY_TIPS_CLOSED, emptySet())?.contains(tip) != true
 	}
 
+	fun reopenTip(tip: String) {
+		val closedTips = prefs.getStringSet(KEY_TIPS_CLOSED, emptySet()).orEmpty()
+		prefs.edit { putStringSet(KEY_TIPS_CLOSED, closedTips - tip) }
+	}
+
 	fun closeTip(tip: String) {
 		val closedTips = prefs.getStringSet(KEY_TIPS_CLOSED, emptySet()).orEmpty()
 		if (tip in closedTips) {
@@ -647,7 +736,69 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	fun upsertAll(m: Map<String, *>) = prefs.edit {
 		clear()
-		putAll(m)
+		putAll(normalizeImportedPreferences(m))
+	}
+
+	private fun getLongCompat(key: String, defaultValue: Long): Long = try {
+		prefs.getLong(key, defaultValue)
+	} catch (_: ClassCastException) {
+		val fixedValue = when (val rawValue = prefs.all[key]) {
+			is Number -> rawValue.toLong()
+			is String -> rawValue.toLongOrNull()
+			else -> null
+		}
+		if (fixedValue == null) {
+			prefs.edit { remove(key) }
+			defaultValue
+		} else {
+			prefs.edit { putLong(key, fixedValue) }
+			fixedValue
+		}
+	}
+
+	private fun getFloatCompat(key: String, defaultValue: Float): Float = try {
+		prefs.getFloat(key, defaultValue)
+	} catch (_: ClassCastException) {
+		val fixedValue = when (val rawValue = prefs.all[key]) {
+			is Number -> rawValue.toFloat()
+			is String -> rawValue.toFloatOrNull()
+			else -> null
+		}
+		if (fixedValue == null || !fixedValue.isFinite()) {
+			prefs.edit { remove(key) }
+			defaultValue
+		} else {
+			prefs.edit { putFloat(key, fixedValue) }
+			fixedValue
+		}
+	}
+
+	private fun normalizeImportedPreferences(values: Map<String, *>): Map<String, *> {
+		val result = HashMap(values)
+		result[KEY_ACTIVE_SOURCE_PRESET]?.let { rawValue ->
+			val fixedValue = when (rawValue) {
+				is Long -> rawValue
+				is Number -> rawValue.toLong()
+				is String -> rawValue.toLongOrNull()
+				else -> null
+			}
+			if (fixedValue != null) {
+				result[KEY_ACTIVE_SOURCE_PRESET] = fixedValue
+			}
+		}
+		for (key in FLOAT_PREFERENCE_KEYS) {
+			result[key]?.let { rawValue ->
+				val fixedValue = when (rawValue) {
+					is Number -> rawValue.toFloat()
+					is String -> rawValue.toFloatOrNull()
+					else -> null
+				}
+				if (fixedValue != null && fixedValue.isFinite()) {
+					result[key] = fixedValue
+				}
+			}
+		}
+		return result
 	}
 
 	private fun isBackgroundNetworkRestricted(): Boolean {
@@ -660,10 +811,16 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 
 	companion object {
 
+		private val FLOAT_PREFERENCE_KEYS = setOf(
+			KEY_READER_DOUBLE_PAGES_SENSITIVITY,
+			KEY_CF_BRIGHTNESS,
+			KEY_CF_CONTRAST,
+			KEY_READER_AUTOSCROLL_SPEED,
+		)
+
 		const val TRACK_HISTORY = "history"
 		const val TRACK_FAVOURITES = "favourites"
 
-		const val KEY_ADBLOCK = "adblock"
 		const val KEY_LIST_MODE = "list_mode_2"
 		const val KEY_LIST_MODE_HISTORY = "list_mode_history"
 		const val KEY_LIST_MODE_FAVORITES = "list_mode_favorites"
@@ -682,11 +839,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_UPDATES_FEED_CLEAR = "updates_feed_clear"
 		const val KEY_GRID_SIZE = "grid_size"
 		const val KEY_GRID_SIZE_PAGES = "grid_size_pages"
+		const val KEY_GRID_SIZE_DISCOVER = "grid_size_discover"
 		const val KEY_REMOTE_SOURCES = "remote_sources"
 		const val KEY_LOCAL_STORAGE = "local_storage"
 		const val KEY_READER_DOUBLE_PAGES = "reader_double_pages"
 		const val KEY_READER_DOUBLE_PAGES_SENSITIVITY = "reader_double_pages_sensitivity_2"
 		const val KEY_READER_DOUBLE_FOLDABLE = "reader_double_foldable"
+		const val KEY_READER_DOUBLE_COVER_PAGE = "reader_double_cover_page"
 		const val KEY_READER_ZOOM_BUTTONS = "reader_zoom_buttons"
 		const val KEY_READER_CONTROL_LTR = "reader_taps_ltr"
 		const val KEY_READER_NAVIGATION_INVERTED = "reader_navigation_inverted"
@@ -696,12 +855,15 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_TRACKER_ENABLED = "tracker_enabled"
 		const val KEY_TRACKER_WIFI_ONLY = "tracker_wifi"
 		const val KEY_TRACKER_FREQUENCY = "tracker_freq"
+		const val KEY_SYNC_PERIOD = "sync_period"
 		const val KEY_TRACK_SOURCES = "track_sources"
 		const val KEY_TRACK_CATEGORIES = "track_categories"
 		const val KEY_TRACK_WARNING = "track_warning"
 		const val KEY_TRACKER_NOTIFICATIONS = "tracker_notifications"
 		const val KEY_TRACKER_NO_NSFW = "tracker_no_nsfw"
 		const val KEY_TRACKER_DOWNLOAD = "tracker_download"
+		const val KEY_TRACKER_UNSTUCK_MIGRATION_V4 = "tracker_unstuck_migration_v4"
+		const val KEY_TRACKER_PROGRESS_REFRESH_V1 = "tracker_progress_refresh_v1"
 		const val KEY_NOTIFICATIONS_SETTINGS = "notifications_settings"
 		const val KEY_NOTIFICATIONS_SOUND = "notifications_sound"
 		const val KEY_NOTIFICATIONS_VIBRATE = "notifications_vibrate"
@@ -751,16 +913,19 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_EXIT_CONFIRM = "exit_confirm"
 		const val KEY_INCOGNITO_MODE = "incognito"
 		const val KEY_READER_MULTITASK = "reader_multitask"
-		const val KEY_SYNC = "sync"
-		const val KEY_SYNC_SETTINGS = "sync_settings"
 		const val KEY_READER_BAR = "reader_bar"
 		const val KEY_READER_BAR_TRANSPARENT = "reader_bar_transparent"
 		const val KEY_READER_CHAPTER_TOAST = "reader_chapter_toast"
 		const val KEY_READER_BACKGROUND = "reader_background"
 		const val KEY_READER_SCREEN_ON = "reader_screen_on"
 		const val KEY_SHORTCUTS = "dynamic_shortcuts"
+		const val KEY_SHORTCUTS_NO_NSFW = "shortcuts_no_nsfw"
 		const val KEY_READER_TAP_ACTIONS = "reader_tap_actions"
 		const val KEY_READER_OPTIMIZE = "reader_optimize"
+		const val KEY_EINK_FLASH = "eink_flash"
+		const val KEY_EINK_FLASH_DURATION = "eink_flash_duration"
+		const val KEY_EINK_FLASH_EVERY = "eink_flash_every"
+		const val KEY_EINK_FLASH_COLOR = "eink_flash_color"
 		const val KEY_LOCAL_LIST_ORDER = "local_order"
 		const val KEY_HISTORY_ORDER = "history_order"
 		const val KEY_FAVORITES_ORDER = "fav_order"
@@ -768,6 +933,12 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_WEBTOON_ZOOM = "webtoon_zoom"
 		const val KEY_WEBTOON_ZOOM_OUT = "webtoon_zoom_out"
 		const val KEY_WEBTOON_PULL_GESTURE = "webtoon_pull_gesture"
+		const val KEY_READER_ERASE_GESTURE = "reader_erase_gesture"
+		const val KEY_ERASE_TUTORIAL = "erase_tutorial"
+		const val TIP_ERASE_TUTORIAL = "erase_tutorial"
+		const val TIP_DISCOVER_DISMISS = "discover_dismiss"
+		private const val KEY_NAV_SOURCES_OFFERED = "nav_sources_offered"
+		private const val NAV_ITEMS_ALWAYS_FIT = 5
 		const val KEY_PREFETCH_CONTENT = "prefetch_content"
 		const val KEY_APP_LOCALE = "app_locale"
 		const val KEY_SOURCES_GRID = "sources_grid"
@@ -791,6 +962,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_NAV_MAIN = "nav_main"
 		const val KEY_NAV_LABELS = "nav_labels"
 		const val KEY_NAV_PINNED = "nav_pinned"
+		const val KEY_FLOATING_NAV = "floating_nav"
 		const val KEY_MAIN_FAB = "main_fab"
 		const val KEY_32BIT_COLOR = "enhanced_colors"
 		const val KEY_SOURCES_ORDER = "sources_sort_order"
@@ -811,22 +983,24 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_SEARCH_SUGGESTION_TYPES = "search_suggest_types"
 		const val KEY_SOURCES_VERSION = "sources_version"
 		const val KEY_SOURCES_ENABLED_ALL = "sources_enabled_all"
+		const val KEY_SOURCES_NEW_DOWNLOADED = "sources_new_downloaded"
+		const val KEY_PARSERS_AUTO_UPDATE = "parsers_auto_update"
 		const val KEY_QUICK_FILTER = "quick_filter"
 		const val KEY_COLLAPSE_DESCRIPTION = "description_collapse"
 		const val KEY_BACKUP_TG_ENABLED = "backup_periodic_tg_enabled"
 		const val KEY_BACKUP_TG_CHAT = "backup_periodic_tg_chat_id"
 		const val KEY_MANGA_LIST_BADGES = "manga_list_badges"
-		const val KEY_TAGS_WARNINGS = "tags_warnings"
 		const val KEY_DISCORD_RPC = "discord_rpc"
 		const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
 		const val KEY_DISCORD_TOKEN = "discord_token"
+		const val KEY_ACTIVE_SOURCE_PRESET = "active_source_preset"
 
 		// keys for non-persistent preferences
 		const val KEY_APP_VERSION = "app_version"
 		const val KEY_IGNORE_DOZE = "ignore_dose"
 		const val KEY_TRACKER_DEBUG = "tracker_debug"
 		const val KEY_LINK_WEBLATE = "about_app_translation"
-		const val KEY_LINK_TELEGRAM = "about_telegram"
+		const val KEY_LINK_DISCORD = "about_discord"
 		const val KEY_LINK_GITHUB = "about_github"
 		const val KEY_LINK_MANUAL = "about_help"
 		const val KEY_PROXY_TEST = "proxy_test"
@@ -838,6 +1012,11 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_CLEAR_MANGA_DATA = "manga_data_clear"
 		const val KEY_STORAGE_USAGE = "storage_usage"
 		const val KEY_WEBVIEW_CLEAR = "webview_clear"
+
+		/** Sync period options offered in settings, in hours. `0` means "only when local data changes". */
+		@JvmField
+		val SYNC_PERIODS = intArrayOf(0, 1, 6, 12, 24)
+		const val SYNC_PERIOD_DEFAULT = 6
 
 		// old keys are for migration only
 		private const val KEY_IMAGES_PROXY_OLD = "images_proxy"

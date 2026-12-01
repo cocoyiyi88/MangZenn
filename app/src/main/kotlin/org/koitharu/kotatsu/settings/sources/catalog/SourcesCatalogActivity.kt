@@ -94,11 +94,19 @@ class SourcesCatalogActivity : BaseActivity<ActivitySourcesCatalogBinding>(),
 	}
 
 	override fun onItemClick(item: SourceCatalogItem.Source, view: View) {
-		router.openList(item.source, null, null)
+		if (viewModel.isPresetMode) {
+			viewModel.togglePresetSource(item.source)
+		} else {
+			router.openList(item.source, null, null)
+		}
 	}
 
 	override fun onItemLongClick(item: SourceCatalogItem.Source, view: View): Boolean {
-		viewModel.addSource(item.source)
+		if (viewModel.isPresetMode) {
+			viewModel.togglePresetSource(item.source)
+		} else {
+			viewModel.addSource(item.source)
+		}
 		return false
 	}
 

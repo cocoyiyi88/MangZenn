@@ -79,7 +79,9 @@ interface NetworkModule {
 				installExtraCertificates(contextProvider.get())
 			}
 			cache(cache)
-			addInterceptor(GZipInterceptor())
+			//addInterceptor(GZipInterceptor())
+			addInterceptor(UnexpectedErrorInterceptor())
+			addInterceptor(proxyProvider.configInterceptor)
 			addInterceptor(CloudFlareInterceptor())
 			addInterceptor(RateLimitInterceptor())
 			if (BuildConfig.DEBUG) {
