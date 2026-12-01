@@ -39,7 +39,7 @@ class NetworkSettingsFragment :
 		}
 		findPreference<ListPreference>(AppSettings.KEY_DOH)?.run {
 			entryValues = DoHProvider.entries.names()
-			setDefaultValueCompat(DoHProvider.NONE.name)
+			setDefaultValueCompat(DoHProvider.CLOUDFLARE.name)
 		}
 		bindProxySummary()
 	}

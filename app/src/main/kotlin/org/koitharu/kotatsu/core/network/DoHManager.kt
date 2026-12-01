@@ -20,19 +20,50 @@ class DoHManager(
 	private var cachedDelegate: Dns? = null
 	private var cachedProvider: DoHProvider? = null
 
+	private val fallbackDelegates: Map<DoHProvider, Dns> by lazy {
+		mapOf(
+			DoHProvider.ADGUARD to createDelegate(DoHProvider.ADGUARD),
+			DoHProvider.GOOGLE to createDelegate(DoHProvider.GOOGLE),
+		)
+	}
+
 	override fun lookup(hostname: String): List<InetAddress> {
+		val primaryProvider = settings.dnsOverHttps
 		return try {
 			getDelegate().lookup(hostname)
 		} catch (e: UnknownHostException) {
-			// fallback
+			lookupWithFallbacks(hostname, primaryProvider, e)
+		} catch (e: RuntimeException) {
+			lookupWithFallbacks(hostname, primaryProvider, e)
+		}
+	}
+
+	private fun lookupWithFallbacks(
+		hostname: String,
+		primaryProvider: DoHProvider,
+		primaryError: Exception,
+	): List<InetAddress> {
+		if (primaryProvider != DoHProvider.NONE) {
+			for ((provider, delegate) in fallbackDelegates) {
+				if (provider == primaryProvider) continue
+				try {
+					val result = delegate.lookup(hostname)
+					if (result.isNotEmpty()) {
+						return result
+					}
+				} catch (e: UnknownHostException) {
+					e.printStackTraceDebug()
+				} catch (e: RuntimeException) {
+					e.printStackTraceDebug()
+				}
+			}
+		}
+		return try {
 			Dns.SYSTEM.lookup(hostname)
 		} catch (e: RuntimeException) {
-			// A name that cannot be looked up at all, or the secure lookup itself failing to start: neither is
-			// anything the caller expects from here, and both took the app down
-			try {
-				Dns.SYSTEM.lookup(hostname)
-			} catch (e2: RuntimeException) {
-				throw UnknownHostException(hostname).apply { initCause(e2) }
+			throw UnknownHostException(hostname).apply {
+				initCause(e)
+				addSuppressed(primaryError)
 			}
 		}
 	}

@@ -17,9 +17,10 @@
 
 ---
 
-## Features (v2.0.1)
+## Features (v2.1.0)
 
-- **Auto-Updating OTA Manga Sources**: 900+ active sources (including Indonesian catalogues) with signed OTA parser bundle updates without waiting for an app update.
+- **Resilient Network &amp; Auto-Recovery**: Cloudflare DNS over HTTPS enabled out-of-the-box with automatic AdGuard/Google DoH fallback, plus direct-first image loading with automatic `wsrv.nl` proxy self-healing when a cover or page host is blocked.
+- **Auto-Updating OTA Manga Sources**: 900+ active sources (including Indonesian catalogues &amp; legacy backup source aliases) with signed OTA parser bundle updates without waiting for an app update.
 - **Erase Gesture &amp; Hidden Images**: Rub side-to-side over repeated ads/banners in the reader to hide them permanently across chapters &amp; backups, with a Hidden Images manager in Reader Settings.
 - **For You &amp; Top 100 Explore**: Dedicated **For You** ("Because you read" + personalized picks) and **Top 100** (Day / Week / Month) tabs, plus one-tap **Not Interested** (thumbs-down with Undo).
 - **Opt-In Community Features**: Comments, ratings, reply notifications, cross-source smart Suggestions &amp; Related rows, and 🔥 popular source reliability ranking (key-based, no email/password).

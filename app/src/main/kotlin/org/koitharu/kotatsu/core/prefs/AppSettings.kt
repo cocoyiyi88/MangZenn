@@ -515,7 +515,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		}
 
 	val dnsOverHttps: DoHProvider
-		get() = prefs.getEnumValue(KEY_DOH, DoHProvider.NONE)
+		get() = prefs.getEnumValue(KEY_DOH, DoHProvider.CLOUDFLARE)
 
 	var isSSLBypassEnabled: Boolean
 		get() = prefs.getBoolean(KEY_SSL_BYPASS, false)

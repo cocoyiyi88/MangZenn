@@ -33,6 +33,11 @@ data object TestMangaSource : MangaSource {
 	override val name = "TEST"
 }
 
+private val LEGACY_SOURCE_ALIASES = mapOf(
+	"KOMIKINDO" to "KOMIKINDO_CH",
+	"KOMIKINDO_MOE" to "KOMIKINDO_LIVE",
+)
+
 fun MangaSource(name: String?): MangaSource {
 	when (name ?: return UnknownMangaSource) {
 		UnknownMangaSource.name -> return UnknownMangaSource
@@ -45,6 +50,12 @@ fun MangaSource(name: String?): MangaSource {
 	}
 	ActiveParsers.sources.forEach {
 		if (it.name == name) return it
+	}
+	val alias = LEGACY_SOURCE_ALIASES[name]
+	if (alias != null) {
+		ActiveParsers.sources.forEach {
+			if (it.name == alias) return it
+		}
 	}
 	return UnknownMangaSource
 }

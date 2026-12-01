@@ -46,7 +46,7 @@
           asset.name.toLowerCase().endsWith(".apk")
       );
 
-      const tagName = data.tag_name || data.name || "v2.0.1";
+      const tagName = data.tag_name || data.name || "v2.1.0";
       metaVersion.textContent = tagName;
       metaDate.textContent = formatDate(data.published_at || data.created_at);
       releaseTitle.textContent = data.name || "MangZenn " + tagName;
