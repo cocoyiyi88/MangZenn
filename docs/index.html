@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>MangZenn — Open-Source Android Manga Reader</title>
+  <meta name="description" content="MangZenn is a fast, ad-free, open-source Android manga and webtoon reader built on Kotatsu with 1,200+ sources, offline CBZ support, Material You theming, and built-in auto-updates." />
+  <meta name="theme-color" content="#0B0D14" />
+  <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
+  <link rel="apple-touch-icon" href="./assets/icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+  <div class="ambient-glow" aria-hidden="true"></div>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="#top" class="brand">
+        <img src="./assets/icon.svg" alt="MangZenn logo" class="brand-icon" width="36" height="36" />
+        <span class="brand-name">Mang<span class="accent">Zenn</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Main navigation">
+        <a href="#features">Features</a>
+        <a href="#release">Releases</a>
+        <a href="#install">Install</a>
+        <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="nav-cta">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="container hero-grid">
+        <div class="hero-copy">
+          <div class="badge-pill">
+            <span class="pulse-dot"></span>
+            <span>Android 6.0+ &bull; GPL-3.0 Open Source</span>
+          </div>
+          <h1>Read manga without limits.<br /><span class="gradient-text">Fast. Clean. Yours.</span></h1>
+          <p class="hero-subtitle">
+            <strong>MangZenn</strong> is a custom Material You Android manga &amp; webtoon reader forged from Kotatsu &mdash; featuring 1,200+ online catalogues, offline CBZ reading, tracker sync, and verified in-app updates.
+          </p>
+
+          <div class="hero-actions">
+            <a id="download-btn" href="https://github.com/cocoyiyi88/MangZenn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                <polyline points="7 10 12 15 17 10"/>
+                <line x1="12" y1="15" x2="12" y2="3"/>
+              </svg>
+              <span id="download-label">Download Latest APK</span>
+            </a>
+            <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              Source Code
+            </a>
+          </div>
+
+          <div class="release-meta" id="release-meta">
+            <div class="meta-item">
+              <span class="meta-label">Version</span>
+              <span class="meta-value mono" id="meta-version">v1.0.0</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">APK Size</span>
+              <span class="meta-value mono" id="meta-size">Checking...</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Published</span>
+              <span class="meta-value mono" id="meta-date">&mdash;</span>
+            </div>
+            <div class="meta-item">
+              <span class="meta-label">Package ID</span>
+              <span class="meta-value mono">com.cocoyiyi88.mangzenn</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-visual" aria-hidden="true">
+          <div class="phone-frame">
+            <div class="phone-notch"></div>
+            <div class="phone-screen">
+              <div class="mock-topbar">
+                <div class="mock-brand">
+                  <img src="./assets/icon.svg" alt="" width="24" height="24" />
+                  <span>MangZenn</span>
+                </div>
+                <span class="mock-chip">Crimson M3</span>
+              </div>
+              <div class="mock-search">Search 1,200+ sources &amp; local CBZ...</div>
+              <div class="mock-section-title">Continue Reading</div>
+              <div class="mock-cards">
+                <div class="mock-card card-1">
+                  <div class="mock-cover c1"></div>
+                  <div class="mock-title">Ch. 248</div>
+                  <div class="mock-bar"><span style="width: 82%"></span></div>
+                </div>
+                <div class="mock-card card-2">
+                  <div class="mock-cover c2"></div>
+                  <div class="mock-title">Ch. 114</div>
+                  <div class="mock-bar"><span style="width: 64%"></span></div>
+                </div>
+                <div class="mock-card card-3">
+                  <div class="mock-cover c3"></div>
+                  <div class="mock-title">Vol. 12</div>
+                  <div class="mock-bar"><span style="width: 45%"></span></div>
+                </div>
+              </div>
+              <div class="mock-reader-pill">
+                <span>Webtoon &bull; Standard &bull; AMOLED</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="features" class="features">
+      <div class="container">
+        <div class="section-header">
+          <h2>Built for serious manga readers</h2>
+          <p>Everything you expect from a modern reader, tuned for speed, privacy, and customization.</p>
+        </div>
+
+        <div class="feature-grid">
+          <article class="feature-card">
+            <div class="feature-icon">01</div>
+            <h3>1,200+ Manga Sources</h3>
+            <p>Browse multi-language catalogues with advanced genre, demographic, status, and sorting filters powered by kotatsu-parsers.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">02</div>
+            <h3>Standard &amp; Webtoon Reader</h3>
+            <p>Switch seamlessly between RTL, LTR, vertical webtoon, and double-page modes with custom tap zones, volume-key paging, and color filters.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">03</div>
+            <h3>Offline &amp; CBZ Support</h3>
+            <p>Download chapters in the background for offline reading or import third-party CBZ/ZIP archives directly from local storage.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">04</div>
+            <h3>Material You + AMOLED</h3>
+            <p>Signature MangZenn Crimson dark &amp; light palettes alongside full Android dynamic color and pure black AMOLED mode.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">05</div>
+            <h3>Tracker &amp; Library Sync</h3>
+            <p>Integrate with AniList, MyAnimeList, Shikimori, and Kitsu, plus category-organized favorites, history, bookmarks, and backups.</p>
+          </article>
+
+          <article class="feature-card">
+            <div class="feature-icon">06</div>
+            <h3>Biometric Lock &amp; Auto-Update</h3>
+            <p>Protect your library with password/fingerprint lock, incognito mode, and signed GitHub Releases updates verified in-app.</p>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <section id="release" class="release-section">
+      <div class="container">
+        <div class="release-box">
+          <div class="release-box-header">
+            <div>
+              <span class="eyebrow">Latest GitHub Release</span>
+              <h2 id="release-title">MangZenn v1.0.0</h2>
+            </div>
+            <a id="release-link" href="https://github.com/cocoyiyi88/MangZenn/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
+              View All Releases
+            </a>
+          </div>
+          <div id="release-notes" class="release-notes">
+            Loading release notes from GitHub...
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="install" class="install-section">
+      <div class="container">
+        <div class="section-header">
+          <h2>How to Install</h2>
+          <p>Sideload cleanly on Android 6.0 (Marshmallow) or newer in three quick steps.</p>
+        </div>
+        <div class="steps-grid">
+          <div class="step-card">
+            <span class="step-num">1</span>
+            <h3>Download the APK</h3>
+            <p>Tap <strong>Download Latest APK</strong> above to grab the signed release build directly from GitHub Releases.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">2</span>
+            <h3>Allow Installation</h3>
+            <p>Open the downloaded <code>.apk</code> file and allow your browser or file manager to install apps when prompted.</p>
+          </div>
+          <div class="step-card">
+            <span class="step-num">3</span>
+            <h3>Enable Sources &amp; Read</h3>
+            <p>Open MangZenn, enable your preferred catalogues in Settings &rarr; Sources, or import local CBZ archives.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand">
+        <img src="./assets/icon.svg" alt="MangZenn" width="24" height="24" />
+        <span><strong>MangZenn</strong> &bull; Maintained by <a href="https://github.com/cocoyiyi88" target="_blank" rel="noopener noreferrer">cocoyiyi88</a></span>
+      </div>
+      <div class="footer-links">
+        <span>Licensed under <a href="https://github.com/cocoyiyi88/MangZenn/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a></span>
+        <span>&bull;</span>
+        <span>Based on <a href="https://github.com/KotatsuApp/Kotatsu" target="_blank" rel="noopener noreferrer">KotatsuApp/Kotatsu</a></span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="./app.js"></script>
+</body>
+</html>
