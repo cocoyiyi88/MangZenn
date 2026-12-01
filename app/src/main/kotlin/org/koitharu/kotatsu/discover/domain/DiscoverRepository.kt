@@ -613,7 +613,9 @@ class DiscoverRepository @Inject constructor(
 		const val MAX_OWN_GENRES = 6
 
 		val COMMON_GENRES = listOf(
-			"Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance", "Isekai", "Reincarnation",
+			"Action", "Adventure", "Comedy", "Drama", "Fantasy", "Romance",
+			"Yuri", "GL", "Yaoi", "BL",
+			"Isekai", "Reincarnation",
 			"Martial arts", "Slice of life", "School life", "Mystery", "Horror", "Psychological",
 			"Supernatural", "Sci-fi", "Sports", "Historical", "Thriller", "Villainess",
 		)

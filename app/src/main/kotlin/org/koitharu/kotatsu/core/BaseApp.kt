@@ -30,6 +30,7 @@ import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.ui.CrashReportActivity
 import org.koitharu.kotatsu.core.util.SentryInitializer
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
+import org.koitharu.kotatsu.explore.domain.BlGlStarterSeeder
 import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.data.index.LocalMangaIndex
 import org.koitharu.kotatsu.local.domain.model.LocalManga
@@ -73,6 +74,9 @@ open class BaseApp : Application(), Configuration.Provider {
 	lateinit var localMangaIndexProvider: Provider<LocalMangaIndex>
 
 	@Inject
+	lateinit var blGlStarterSeeder: BlGlStarterSeeder
+
+	@Inject
 	@LocalStorageChanges
 	lateinit var localStorageChanges: MutableSharedFlow<LocalManga?>
 
@@ -104,6 +108,7 @@ open class BaseApp : Application(), Configuration.Provider {
 		}
 		processLifecycleScope.launch(Dispatchers.Default) {
 			setupDatabaseObservers()
+			blGlStarterSeeder.seedIfNeeded()
 			localStorageChanges.collect(localMangaIndexProvider.get())
 		}
 		workScheduleManager.init()

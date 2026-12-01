@@ -5,6 +5,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
+import org.koitharu.kotatsu.core.parser.custom.MangZennParsersBundle
 import org.koitharu.kotatsu.parsers.DirectParsersAccess
 import org.koitharu.kotatsu.parsers.ParsersBundle
 import org.koitharu.kotatsu.parsers.core.ParsersBundleImpl
@@ -30,7 +31,7 @@ object ActiveParsers {
 
 	/** The parsers this app was built with: what it starts from, and goes back to if newer ones turn out bad. */
 	@OptIn(DirectParsersAccess::class)
-	val builtIn: ParsersBundle = ParsersBundleImpl
+	val builtIn: ParsersBundle = MangZennParsersBundle.wrap(ParsersBundleImpl)
 
 	private val generations = MutableStateFlow(Generation(builtIn, number = 0))
 
@@ -73,15 +74,17 @@ object ActiveParsers {
 	}
 
 	internal fun activate(bundle: ParsersBundle) {
+		val wrapped = MangZennParsersBundle.wrap(bundle)
 		generations.update { previous ->
-			if (previous.bundle === bundle) previous else Generation(bundle, previous.number + 1)
+			if (previous.bundle === wrapped) previous else Generation(wrapped, previous.number + 1)
 		}
 	}
 
 	/** Puts the parsers the app was built with back in use, if [bundle] is what is in use. */
 	internal fun deactivate(bundle: ParsersBundle) {
 		generations.update { previous ->
-			if (previous.bundle === bundle && bundle !== builtIn) Generation(builtIn, previous.number + 1) else previous
+			val matches = previous.bundle === bundle || (previous.bundle as? MangZennParsersBundle)?.delegate === bundle
+			if (matches && previous.bundle !== builtIn) Generation(builtIn, previous.number + 1) else previous
 		}
 	}
 

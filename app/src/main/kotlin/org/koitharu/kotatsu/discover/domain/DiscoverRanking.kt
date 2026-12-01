@@ -91,6 +91,20 @@ object DiscoverRanking {
 		"superpowers" to "superpower",
 		"reincarnated" to "reincarnation",
 		"rom com" to "romance",
+		"gl" to "yuri",
+		"girls love" to "yuri",
+		"girls' love" to "yuri",
+		"girl's love" to "yuri",
+		"girl love" to "yuri",
+		"shoujo ai" to "yuri",
+		"shojo ai" to "yuri",
+		"bl" to "yaoi",
+		"boys love" to "yaoi",
+		"boys' love" to "yaoi",
+		"boy's love" to "yaoi",
+		"boy love" to "yaoi",
+		"shounen ai" to "yaoi",
+		"shonen ai" to "yaoi",
 	)
 
 	/** How little of a library a genre can be and still be something the reader keeps coming back to. */
@@ -553,12 +567,12 @@ object DiscoverRanking {
 		return manga.tags.any { it.title.trim().lowercase() == name }
 	}
 
-	/** Whether a manga carries a genre. Sources disagree on spelling, so this goes by the letters only. */
+	/** Whether a manga carries a genre, matching canonical aliases across sources. */
 	fun matchesGenre(manga: Manga, genre: String?): Boolean {
 		if (genre == null) {
 			return true
 		}
-		val key = titleKey(genre)
-		return manga.tags.any { titleKey(it.title) == key }
+		val wanted = canonicalTag(genre) ?: titleKey(genre)
+		return manga.tags.any { (canonicalTag(it.title) ?: titleKey(it.title)) == wanted }
 	}
 }

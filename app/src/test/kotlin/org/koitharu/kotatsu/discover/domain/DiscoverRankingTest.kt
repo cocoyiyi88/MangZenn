@@ -423,6 +423,31 @@ class DiscoverRankingTest {
 		}
 		assertEquals("superpower", DiscoverRanking.canonicalTag("Superpowers"))
 		assertEquals("romance", DiscoverRanking.canonicalTag("Rom-Com"))
+		for (tag in listOf("Yuri", "GL", "Girls' Love", "Girls Love", "Girl's Love", "Shoujo Ai", "Shojo-Ai")) {
+			assertEquals(tag, "yuri", DiscoverRanking.canonicalTag(tag))
+		}
+		for (tag in listOf("Yaoi", "BL", "Boys' Love", "Boys Love", "Boy's Love", "Shounen Ai", "Shonen-Ai")) {
+			assertEquals(tag, "yaoi", DiscoverRanking.canonicalTag(tag))
+		}
+	}
+
+	@Test
+	fun `BL and GL aliases match across source tag spellings`() {
+		val blManga = manga("Heart", "Boys' Love", "Romance")
+		val glManga = manga("Bloom", "Girls' Love", "School Life")
+		assertTrue(DiscoverRanking.matchesGenre(blManga, "BL"))
+		assertTrue(DiscoverRanking.matchesGenre(blManga, "Yaoi"))
+		assertTrue(DiscoverRanking.matchesGenre(glManga, "GL"))
+		assertTrue(DiscoverRanking.matchesGenre(glManga, "Yuri"))
+
+		val sourceTags = listOf(
+			MangaTag("Boys' Love", "boys-love", UnknownMangaSource),
+			MangaTag("Girls' Love", "girls-love", UnknownMangaSource),
+		)
+		assertEquals("boys-love", DiscoverRanking.findTag(sourceTags, "BL", 0.4f)?.key)
+		assertEquals("boys-love", DiscoverRanking.findTag(sourceTags, "Yaoi", 0.4f)?.key)
+		assertEquals("girls-love", DiscoverRanking.findTag(sourceTags, "GL", 0.4f)?.key)
+		assertEquals("girls-love", DiscoverRanking.findTag(sourceTags, "Yuri", 0.4f)?.key)
 	}
 
 	@Test

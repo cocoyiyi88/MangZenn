@@ -17,8 +17,9 @@
 
 ---
 
-## Features (v2.1.0)
+## Features (v2.2.0)
 
+- **Yuri/GL &amp; Yaoi/BL Support**: Dedicated **Yuri**, **GL**, **Yaoi**, and **BL** genre filters in Explore with canonical cross-source tag alias matching (`Girls' Love`, `Shoujo Ai`, `Boys' Love`, `Shounen Ai`), built-in Indonesian **KomikBL** (`komikbl.com`) source, and pre-configured **Yuri / GL (ID &amp; EN)** &amp; **Yaoi / BL (ID &amp; EN)** Source Presets.
 - **Resilient Network &amp; Auto-Recovery**: Cloudflare DNS over HTTPS enabled out-of-the-box with automatic AdGuard/Google DoH fallback, plus direct-first image loading with automatic `wsrv.nl` proxy self-healing when a cover or page host is blocked.
 - **Auto-Updating OTA Manga Sources**: 900+ active sources (including Indonesian catalogues &amp; legacy backup source aliases) with signed OTA parser bundle updates without waiting for an app update.
 - **Erase Gesture &amp; Hidden Images**: Rub side-to-side over repeated ads/banners in the reader to hide them permanently across chapters &amp; backups, with a Hidden Images manager in Reader Settings.

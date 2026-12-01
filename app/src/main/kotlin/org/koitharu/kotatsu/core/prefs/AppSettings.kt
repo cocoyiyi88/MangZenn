@@ -669,6 +669,10 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isAutoLocalChaptersCleanupEnabled: Boolean
 		get() = prefs.getBoolean(KEY_CHAPTERS_CLEAR_AUTO, false)
 
+	var isBlGlStarterSeeded: Boolean
+		get() = prefs.getBoolean(KEY_BL_GL_STARTER_SEEDED, false)
+		set(value) = prefs.edit { putBoolean(KEY_BL_GL_STARTER_SEEDED, value) }
+
 	fun isPagesCropEnabled(mode: ReaderMode): Boolean {
 		val rawValue = prefs.getStringSet(KEY_READER_CROP, emptySet())
 		if (rawValue.isNullOrEmpty()) {
@@ -994,6 +998,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_DISCORD_RPC_SKIP_NSFW = "discord_rpc_skip_nsfw"
 		const val KEY_DISCORD_TOKEN = "discord_token"
 		const val KEY_ACTIVE_SOURCE_PRESET = "active_source_preset"
+		const val KEY_BL_GL_STARTER_SEEDED = "bl_gl_starter_seeded_v1"
 
 		// keys for non-persistent preferences
 		const val KEY_APP_VERSION = "app_version"
