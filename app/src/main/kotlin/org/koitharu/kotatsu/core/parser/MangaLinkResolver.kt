@@ -28,7 +28,7 @@ class MangaLinkResolver @Inject constructor(
 ) {
 
 	suspend fun resolve(uri: Uri): Manga {
-		return if (uri.scheme == "kotatsu" || uri.host == "kotatsu.app" || uri.host == BuildConfig.APP_LINK_HOST) {
+		return if (uri.scheme == "mangzenn" || uri.host == BuildConfig.APP_LINK_HOST) {
 			resolveAppLink(uri)
 		} else {
 			resolveExternalLink(uri.toString())
@@ -168,7 +168,7 @@ class MangaLinkResolver @Inject constructor(
 	companion object {
 
 		fun isValidLink(str: String): Boolean {
-			return str.isHttpUrl() || str.startsWith("kotatsu://", ignoreCase = true)
+			return str.isHttpUrl() || str.startsWith("mangzenn://", ignoreCase = true)
 		}
 	}
 }

@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
 	<string name="url_github" translatable="false">https://github.com/cocoyiyi88/MangZenn</string>
-	<string name="url_discord" translatable="false">https://discord.gg/sfPJSQNxfW</string>
-	<string name="url_weblate" translatable="false">https://hosted.weblate.org/engage/kotatsu</string>
+	<string name="url_discord" translatable="false">https://github.com/cocoyiyi88/MangZenn</string>
+	<string name="url_weblate" translatable="false">https://github.com/cocoyiyi88/MangZenn</string>
 	<string name="url_user_manual" translatable="false">https://cocoyiyi88.github.io/MangZenn/</string>
 	<string name="account_type_sync" translatable="false">com.cocoyiyi88.mangzenn.sync</string>
 	<string name="github_updates_repo" translatable="false">cocoyiyi88/MangZenn</string>
@@ -15,7 +15,7 @@
 	<string name="kitsu_clientSecret" translatable="false">54d7307928f63414defd96399fc31ba847961ceaecef3a5fd93144e960c0e151</string>
     <string name="sync_authority_favourites">com.cocoyiyi88.mangzenn.favourites</string>
     <string name="sync_authority_history">com.cocoyiyi88.mangzenn.history</string>
-	<string name="tg_backup_bot_name" translatable="false">kotatsu_backup_bot</string>
+	<string name="tg_backup_bot_name" translatable="false"></string>
 	<string name="discord_app_id" translatable="false">1395464028611940393</string>
 	<string name="app_icon_url" translatable="false">https://cocoyiyi88.github.io/MangZenn/assets/icon.png</string>
 	<string-array name="values_theme" translatable="false">

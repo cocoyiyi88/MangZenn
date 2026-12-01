@@ -89,10 +89,10 @@ jobs:
         with:
           name: MangZenn ${{ github.ref_name }}
           files: release-apk/MangZenn-*.apk
-          generate_release_notes: true
+          generate_release_notes: false
           body: |
             ## MangZenn ${{ github.ref_name }}
             Signed Android release APK (`com.cocoyiyi88.mangzenn`).
 
             - Download `MangZenn-${{ github.ref_name }}.apk` below or via [MangZenn Website](https://cocoyiyi88.github.io/MangZenn/).
-            - Based on Kotatsu (`KotatsuApp/Kotatsu`) and Kotatsu-Redo (`Kotatsu-Redo/Kotatsu-Redo`), licensed under GPL-3.0.
+            - Licensed under GPL-3.0.
