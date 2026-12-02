@@ -214,6 +214,13 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isTrackerWifiOnly: Boolean
 		get() = prefs.getBoolean(KEY_TRACKER_WIFI_ONLY, false)
 
+	val isTrackerAutoCheckOnOpenEnabled: Boolean
+		get() = prefs.getBoolean(KEY_TRACKER_AUTO_OPEN, true)
+
+	var lastTrackerAutoCheckAt: Long
+		get() = getLongCompat(KEY_TRACKER_LAST_AUTO_CHECK, 0L)
+		set(value) = prefs.edit { putLong(KEY_TRACKER_LAST_AUTO_CHECK, value) }
+
 	val trackerFrequencyFactor: Float
 		get() = prefs.getString(KEY_TRACKER_FREQUENCY, null)?.toFloatOrNull() ?: 1f
 
@@ -858,6 +865,8 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_READER_ORIENTATION = "reader_orientation"
 		const val KEY_TRACKER_ENABLED = "tracker_enabled"
 		const val KEY_TRACKER_WIFI_ONLY = "tracker_wifi"
+		const val KEY_TRACKER_AUTO_OPEN = "tracker_auto_open"
+		const val KEY_TRACKER_LAST_AUTO_CHECK = "tracker_last_auto_check"
 		const val KEY_TRACKER_FREQUENCY = "tracker_freq"
 		const val KEY_SYNC_PERIOD = "sync_period"
 		const val KEY_TRACK_SOURCES = "track_sources"

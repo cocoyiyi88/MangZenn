@@ -17,14 +17,15 @@
 
 ---
 
-## Features (v2.2.0)
+## Features (v2.3.0)
 
+- **Auto-Update Feed on App Open**: Automatically checks tracked favorites and history for new chapters whenever you open MangZenn (with a 30-minute cooldown and a toggle in **Settings &rarr; New chapters**).
 - **Yuri/GL &amp; Yaoi/BL Support**: Dedicated **Yuri**, **GL**, **Yaoi**, and **BL** genre filters in Explore with canonical cross-source tag alias matching (`Girls' Love`, `Shoujo Ai`, `Boys' Love`, `Shounen Ai`), built-in Indonesian **KomikBL** (`komikbl.com`) source, and pre-configured **Yuri / GL (ID &amp; EN)** &amp; **Yaoi / BL (ID &amp; EN)** Source Presets.
 - **Resilient Network &amp; Auto-Recovery**: Cloudflare DNS over HTTPS enabled out-of-the-box with automatic AdGuard/Google DoH fallback, plus direct-first image loading with automatic `wsrv.nl` proxy self-healing when a cover or page host is blocked.
 - **Auto-Updating OTA Manga Sources**: 900+ active sources (including Indonesian catalogues &amp; legacy backup source aliases) with signed OTA parser bundle updates without waiting for an app update.
 - **Erase Gesture &amp; Hidden Images**: Rub side-to-side over repeated ads/banners in the reader to hide them permanently across chapters &amp; backups, with a Hidden Images manager in Reader Settings.
 - **For You &amp; Top 100 Explore**: Dedicated **For You** ("Because you read" + personalized picks) and **Top 100** (Day / Week / Month) tabs, plus one-tap **Not Interested** (thumbs-down with Undo).
-- **Opt-In Community Features**: Comments, ratings, reply notifications, cross-source smart Suggestions &amp; Related rows, and 🔥 popular source reliability ranking (key-based, no email/password).
+- **Opt-In Community Features**: Comments, ratings, reply notifications, cross-source smart Suggestions &amp; Related rows, and popular source reliability ranking (key-based, no email/password).
 - **JPEG XL (`.jxl`) &amp; E-Ink Reader**: Full `.jxl` support in reader, covers, downloads, and local CBZ archives, alongside E-Ink mode, optimized double-page reading, and Webtoon/RTL/LTR modes.
 - **Source Presets &amp; Better Library Controls**: Custom source presets for search/alternatives, pin favorites to top, filter favorites/history via search, Smart Cover Picker, Replace Source, and Unavailable-Manga Alternatives dialog.
 - **Expressive Material 3 + MangZenn Crimson**: Signature Crimson dark/light theme, Expressive UI mode, floating navigation bar option, pure-black AMOLED mode, swipe-to-delete feed notifications, and NSFW-safe launcher shortcuts.
@@ -60,4 +61,4 @@ To sign a release build locally, provide `SIGNING_STORE_FILE`, `SIGNING_STORE_PA
 
 ## License
 
-**MangZenn** is open-source software licensed under the **GNU General Public License v3.0** — see [LICENSE](./LICENSE) for details.
+**MangZenn** is open-source software licensed under the **GNU General Public License v3.0** (see [LICENSE](./LICENSE) for details).

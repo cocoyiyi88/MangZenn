@@ -881,4 +881,6 @@
     <string name="available_pattern">%1$s tersedia</string>
     <string name="pinned_sources_only">Hanya sumber yang disematkan</string>
     <string name="hide_empty_sources">Sembunyikan sumber kosong</string>
+    <string name="tracker_auto_open_title">Update otomatis saat buka aplikasi</string>
+    <string name="tracker_auto_open_summary">Cek chapter baru otomatis saat MangZenn dibuka (jeda 30 menit)</string>
 </resources>

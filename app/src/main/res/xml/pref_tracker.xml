@@ -20,6 +20,14 @@
 		android:title="@string/frequency_of_check"
 		app:useSimpleSummaryProvider="true" />
 
+	<SwitchPreferenceCompat
+		android:defaultValue="true"
+		android:dependency="tracker_enabled"
+		android:icon="@drawable/ic_sync"
+		android:key="tracker_auto_open"
+		android:summary="@string/tracker_auto_open_summary"
+		android:title="@string/tracker_auto_open_title" />
+
 	<MultiSelectListPreference
 		android:defaultValue="@array/values_track_sources_default"
 		android:dependency="tracker_enabled"

@@ -1,210 +1,388 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="id" data-theme="dark">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>MangZenn — Open-Source Android Manga Reader</title>
-  <meta name="description" content="MangZenn is a fast, ad-free, open-source Android manga and webtoon reader with 900+ sources, offline CBZ support, Material You theming, and built-in auto-updates." />
-  <meta name="theme-color" content="#0B0D14" />
+  <title>MangZenn: Pembaca Manga &amp; Webtoon Android Open-Source</title>
+  <meta name="description" content="MangZenn adalah pembaca manga dan webtoon Android open-source berlisensi GPL-3.0 dengan 900+ sumber aktif, auto-update Feed saat buka aplikasi, mode Webtoon hingga E-Ink, dan pemulihan jaringan otomatis." />
+  <meta name="theme-color" content="#0F1117" id="meta-theme-color" />
   <link rel="icon" type="image/svg+xml" href="./assets/icon.svg" />
   <link rel="apple-touch-icon" href="./assets/icon.png" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Space+Grotesk:wght@600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="./styles.css" />
 </head>
 <body>
-  <div class="ambient-glow" aria-hidden="true"></div>
+  <a href="#main-content" class="skip-link" data-i18n="skip_link">Lewati ke konten utama</a>
 
   <header class="site-header">
     <div class="container header-inner">
       <a href="#top" class="brand">
-        <img src="./assets/icon.svg" alt="MangZenn logo" class="brand-icon" width="36" height="36" />
-        <span class="brand-name">Mang<span class="accent">Zenn</span></span>
+        <img src="./assets/icon.svg" alt="" class="brand-icon" width="34" height="34" />
+        <span class="brand-name">Mang<span class="accent-text">Zenn</span></span>
       </a>
-      <nav class="nav-links" aria-label="Main navigation">
-        <a href="#features">Features</a>
-        <a href="#release">Releases</a>
-        <a href="#install">Install</a>
-        <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="nav-cta">GitHub</a>
+
+      <nav class="nav-links" aria-label="Navigasi utama" id="primary-nav">
+        <a href="#overview" data-i18n="nav_overview">Ringkasan</a>
+        <a href="#preview" data-i18n="nav_demo">Demo Interaktif</a>
+        <a href="#features" data-i18n="nav_features">Fitur</a>
+        <a href="#download" data-i18n="nav_download">Unduh APK</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+      </nav>
+
+      <div class="header-controls">
+        <button type="button" class="control-btn" id="lang-toggle" aria-label="Ganti bahasa antara Indonesia dan Inggris">
+          <span class="mono" id="lang-label">ID</span>
+        </button>
+        <button type="button" class="control-btn" id="theme-toggle" aria-pressed="true" aria-label="Ganti tema gelap atau terang">
+          <svg class="icon-svg icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-svg icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>
+          </svg>
+          <span class="control-text" id="theme-label" data-i18n="theme_dark">Gelap</span>
+        </button>
+        <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="header-gh">
+          <span>GitHub</span>
+        </a>
+        <button type="button" class="menu-toggle" id="menu-toggle" aria-expanded="false" aria-controls="mobile-drawer" aria-label="Buka menu navigasi">
+          <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+            <line x1="4" y1="7" x2="20" y2="7"/>
+            <line x1="4" y1="12" x2="20" y2="12"/>
+            <line x1="4" y1="17" x2="20" y2="17"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <div class="mobile-drawer" id="mobile-drawer" hidden>
+      <nav class="mobile-nav container" aria-label="Menu seluler">
+        <a href="#overview" data-i18n="nav_overview">Ringkasan</a>
+        <a href="#preview" data-i18n="nav_demo">Demo Interaktif</a>
+        <a href="#features" data-i18n="nav_features">Fitur</a>
+        <a href="#download" data-i18n="nav_download">Unduh APK</a>
+        <a href="#faq" data-i18n="nav_faq">FAQ</a>
+        <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" data-i18n="nav_source">Kode Sumber di GitHub</a>
       </nav>
     </div>
   </header>
 
-  <main id="top">
-    <section class="hero">
-      <div class="container hero-grid">
+  <main id="main-content">
+    <section class="hero" id="top">
+      <div class="container hero-layout">
         <div class="hero-copy">
-          <div class="badge-pill">
-            <span class="pulse-dot"></span>
-            <span>Android 6.0+ &bull; GPL-3.0 Open Source</span>
-          </div>
-          <h1>Read manga without limits.<br /><span class="gradient-text">Fast. Clean. Yours.</span></h1>
-          <p class="hero-subtitle">
-            <strong>MangZenn v2.2.0</strong> is an Expressive Material 3 Android manga &amp; webtoon reader &mdash; featuring Yuri/GL &amp; Yaoi/BL genre filters and curated Indonesian &amp; English sources (including built-in KomikBL), Cloudflare/AdGuard DoH fallback, automatic image-proxy self-healing, OTA sources, Erase Gesture, and JPEG XL support.
+          <h1 data-i18n="hero_title">Baca manga dan webtoon tanpa batas, langsung dari Android.</h1>
+          <p class="hero-subtitle" data-i18n="hero_subtitle">
+            MangZenn v2.3.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Dilengkapi auto-update Feed saat aplikasi dibuka, pemulihan jaringan DoH otomatis, Erase Gesture, dukungan JPEG XL, serta preset Yuri/GL dan Yaoi/BL Indonesia maupun Inggris.
           </p>
 
           <div class="hero-actions">
             <a id="download-btn" href="https://github.com/cocoyiyi88/MangZenn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <svg class="icon-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
                 <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
                 <polyline points="7 10 12 15 17 10"/>
                 <line x1="12" y1="15" x2="12" y2="3"/>
               </svg>
-              <span id="download-label">Download Latest APK</span>
+              <span id="download-label">Unduh APK v2.3.0</span>
             </a>
-            <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              Source Code
-            </a>
+            <a href="#preview" class="btn btn-secondary" data-i18n="hero_try_demo">Coba Simulator Aplikasi</a>
+            <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="btn btn-ghost" data-i18n="hero_source">Repositori GitHub</a>
           </div>
 
-          <div class="release-meta" id="release-meta">
-            <div class="meta-item">
-              <span class="meta-label">Version</span>
-              <span class="meta-value mono" id="meta-version">v2.2.0</span>
+          <dl class="spec-strip" id="release-meta">
+            <div class="spec-item">
+              <dt data-i18n="spec_version">Versi Rilis</dt>
+              <dd class="mono" id="meta-version">v2.3.0</dd>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">APK Size</span>
-              <span class="meta-value mono" id="meta-size">Checking...</span>
+            <div class="spec-item">
+              <dt data-i18n="spec_size">Ukuran APK</dt>
+              <dd class="mono" id="meta-size">Memuat...</dd>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">Published</span>
-              <span class="meta-value mono" id="meta-date">&mdash;</span>
+            <div class="spec-item">
+              <dt data-i18n="spec_date">Tanggal Rilis</dt>
+              <dd class="mono" id="meta-date">Memuat...</dd>
             </div>
-            <div class="meta-item">
-              <span class="meta-label">Package ID</span>
-              <span class="meta-value mono">com.cocoyiyi88.mangzenn</span>
+            <div class="spec-item">
+              <dt data-i18n="spec_android">Kompatibilitas</dt>
+              <dd class="mono">Android 6.0+</dd>
             </div>
-          </div>
+            <div class="spec-item spec-item-wide">
+              <dt>Package ID</dt>
+              <dd class="pkg-row">
+                <code class="mono" id="pkg-id">com.cocoyiyi88.mangzenn</code>
+                <button type="button" class="copy-mini-btn" id="copy-pkg-btn" data-i18n="btn_copy">Salin</button>
+              </dd>
+            </div>
+          </dl>
+          <p class="sr-only" id="live-status" aria-live="polite"></p>
         </div>
 
-        <div class="hero-visual" aria-hidden="true">
-          <div class="phone-frame">
-            <div class="phone-notch"></div>
-            <div class="phone-screen">
-              <div class="mock-topbar">
-                <div class="mock-brand">
-                  <img src="./assets/icon.svg" alt="" width="24" height="24" />
-                  <span>MangZenn</span>
-                </div>
-                <span class="mock-chip">Crimson M3</span>
-              </div>
-              <div class="mock-search">Search 1,200+ sources &amp; local CBZ...</div>
-              <div class="mock-section-title">Continue Reading</div>
-              <div class="mock-cards">
-                <div class="mock-card card-1">
-                  <div class="mock-cover c1"></div>
-                  <div class="mock-title">Ch. 248</div>
-                  <div class="mock-bar"><span style="width: 82%"></span></div>
-                </div>
-                <div class="mock-card card-2">
-                  <div class="mock-cover c2"></div>
-                  <div class="mock-title">Ch. 114</div>
-                  <div class="mock-bar"><span style="width: 64%"></span></div>
-                </div>
-                <div class="mock-card card-3">
-                  <div class="mock-cover c3"></div>
-                  <div class="mock-title">Vol. 12</div>
-                  <div class="mock-bar"><span style="width: 45%"></span></div>
-                </div>
-              </div>
-              <div class="mock-reader-pill">
-                <span>Webtoon &bull; Standard &bull; AMOLED</span>
-              </div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section id="features" class="features">
-      <div class="container">
-        <div class="section-header">
-          <h2>Built for serious manga readers</h2>
-          <p>Everything you expect from a modern reader, tuned for speed, privacy, and customization.</p>
-        </div>
-
-        <div class="feature-grid">
-          <article class="feature-card">
-            <div class="feature-icon">01</div>
-            <h3>Auto-Updating OTA Sources</h3>
-            <p>900+ active sources with signed OTA parser bundle updates, custom Source Presets, and 🔥 reliability ranking.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">02</div>
-            <h3>Erase Gesture &amp; JXL Reader</h3>
-            <p>Rub side-to-side to permanently hide ad/banner images across chapters, plus JPEG XL (.jxl), E-Ink mode, double-page optimization, and Webtoon/RTL/LTR.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">03</div>
-            <h3>For You &amp; Top 100 Explore</h3>
-            <p>Personalized "Because you read" suggestions, Top 100 rankings (day/week/month), one-tap Not Interested with Undo, and cross-source Related rows.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">04</div>
-            <h3>Community &amp; Smart Migration</h3>
-            <p>Opt-in comments, ratings, reply alerts, Replace Source, Smart Cover Picker, pinned favorites, and instant Alternatives when a title is unavailable.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">05</div>
-            <h3>Expressive M3 + Crimson</h3>
-            <p>Signature MangZenn Crimson palette, Expressive UI mode, optional floating navigation bar, AMOLED black theme, and NSFW-safe launcher shortcuts.</p>
-          </article>
-
-          <article class="feature-card">
-            <div class="feature-icon">06</div>
-            <h3>Resilient Network, CBZ &amp; Security</h3>
-            <p>Default Cloudflare DoH with AdGuard/Google fallback, automatic image-proxy recovery, background CBZ downloads, tracker sync, and biometric lock.</p>
-          </article>
-        </div>
-      </div>
-    </section>
-
-    <section id="release" class="release-section">
-      <div class="container">
-        <div class="release-box">
-          <div class="release-box-header">
+        <aside class="simulator-wrap" id="preview" aria-label="Simulator interaktif MangZenn">
+          <div class="simulator-header">
             <div>
-              <span class="eyebrow">Latest GitHub Release</span>
-              <h2 id="release-title">MangZenn v2.2.0</h2>
+              <h2 class="sim-title" data-i18n="sim_heading">Pratinjau Interaktif Aplikasi</h2>
+              <p class="sim-hint" data-i18n="sim_hint">Klik tab dan kontrol di bawah untuk mencoba alur kerja MangZenn secara langsung.</p>
             </div>
-            <a id="release-link" href="https://github.com/cocoyiyi88/MangZenn/releases" target="_blank" rel="noopener noreferrer" class="btn btn-secondary">
-              View All Releases
-            </a>
+            <span class="sim-tag mono">v2.3.0</span>
           </div>
-          <div id="release-notes" class="release-notes">
-            Loading release notes from GitHub...
+
+          <div class="phone-shell">
+            <div class="phone-topbar">
+              <span class="phone-brand">Mang<span class="accent-text">Zenn</span></span>
+              <span class="phone-pill mono" id="sim-status-pill">Ready</span>
+            </div>
+
+            <div class="sim-tabs" role="tablist" aria-label="Mode pratinjau MangZenn">
+              <button type="button" role="tab" class="sim-tab is-active" id="tab-reader" aria-selected="true" aria-controls="panel-reader" data-sim-tab="reader" data-i18n="tab_reader">Reader</button>
+              <button type="button" role="tab" class="sim-tab" id="tab-explore" aria-selected="false" aria-controls="panel-explore" data-sim-tab="explore" tabindex="-1" data-i18n="tab_explore">Explore</button>
+              <button type="button" role="tab" class="sim-tab" id="tab-feed" aria-selected="false" aria-controls="panel-feed" data-sim-tab="feed" tabindex="-1" data-i18n="tab_feed">Feed</button>
+              <button type="button" role="tab" class="sim-tab" id="tab-sources" aria-selected="false" aria-controls="panel-sources" data-sim-tab="sources" tabindex="-1" data-i18n="tab_sources">Sumber</button>
+            </div>
+
+            <!-- Panel 1: Reader -->
+            <div class="sim-panel is-active" id="panel-reader" role="tabpanel" aria-labelledby="tab-reader">
+              <div class="chip-row" role="group" aria-label="Pilih mode baca">
+                <button type="button" class="mode-chip is-selected" data-reader-mode="webtoon">Webtoon</button>
+                <button type="button" class="mode-chip" data-reader-mode="rtl">RTL Manga</button>
+                <button type="button" class="mode-chip" data-reader-mode="eink">E-Ink</button>
+              </div>
+              <div class="reader-canvas" id="reader-canvas" data-mode="webtoon">
+                <div class="reader-page-meta">
+                  <span class="mono">Ch. 114</span>
+                  <span id="reader-mode-caption" data-i18n="reader_cap_webtoon">Gulir vertikal penuh, jarak antar halaman rapat</span>
+                </div>
+                <div class="comic-panel-box">
+                  <div class="comic-frame comic-frame-tall">
+                    <span class="comic-label mono" id="reader-panel-label">WEBTOON STRIP</span>
+                  </div>
+                  <div class="ad-banner-demo" id="ad-banner-demo">
+                    <div class="ad-banner-copy">
+                      <strong data-i18n="erase_ad_title">Banner Iklan Scanlator</strong>
+                      <span data-i18n="erase_ad_desc">Ketuk untuk simulasi Erase Gesture</span>
+                    </div>
+                    <button type="button" class="erase-btn" id="erase-ad-btn" data-i18n="btn_erase">Hapus Gambar Ini</button>
+                  </div>
+                  <div class="ad-removed-bar" id="ad-removed-bar" hidden>
+                    <span data-i18n="erase_done_msg">Disembunyikan di semua chapter</span>
+                    <button type="button" class="undo-btn" id="undo-ad-btn" data-i18n="btn_undo">Kembalikan</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Panel 2: Explore & Genre BL/GL -->
+            <div class="sim-panel" id="panel-explore" role="tabpanel" aria-labelledby="tab-explore" hidden>
+              <div class="chip-row" role="group" aria-label="Filter genre Explore">
+                <button type="button" class="mode-chip is-selected" data-genre-filter="all" data-i18n="genre_all">Semua</button>
+                <button type="button" class="mode-chip" data-genre-filter="yuri">Yuri / GL</button>
+                <button type="button" class="mode-chip" data-genre-filter="yaoi">Yaoi / BL</button>
+                <button type="button" class="mode-chip" data-genre-filter="romance">Romance</button>
+                <button type="button" class="mode-chip" data-genre-filter="action">Action</button>
+              </div>
+              <p class="alias-note" id="explore-alias-note" data-i18n="alias_all">Menampilkan campuran rekomendasi lintas sumber aktif.</p>
+              <div class="sim-list" id="explore-results"></div>
+            </div>
+
+            <!-- Panel 3: Feed Auto-Update -->
+            <div class="sim-panel" id="panel-feed" role="tabpanel" aria-labelledby="tab-feed" hidden>
+              <div class="feed-sim-banner">
+                <div>
+                  <strong id="feed-state-title" data-i18n="feed_ready_title">Siap cek otomatis saat dibuka</strong>
+                  <p id="feed-state-desc" data-i18n="feed_ready_desc">Saat MangZenn dibuka, Feed memeriksa chapter baru tanpa perlu klik manual (jeda 30 menit).</p>
+                </div>
+                <div class="feed-sim-actions">
+                  <button type="button" class="btn-small-primary" id="sim-open-app-btn" data-i18n="btn_sim_open">Simulasi Buka Aplikasi</button>
+                  <button type="button" class="btn-small-ghost" id="sim-reset-cooldown-btn" data-i18n="btn_reset_cd" disabled>Reset Jeda</button>
+                </div>
+              </div>
+              <ul class="feed-sim-list" id="feed-sim-list"></ul>
+            </div>
+
+            <!-- Panel 4: Sources Explorer -->
+            <div class="sim-panel" id="panel-sources" role="tabpanel" aria-labelledby="tab-sources" hidden>
+              <div class="source-search-box">
+                <label for="source-search-input" class="sr-only" data-i18n="search_sources_label">Cari sumber komik</label>
+                <input type="search" id="source-search-input" class="sim-input" placeholder="Cari sumber (mis. KomikBL, YuriLab, Kiryuu)..." data-i18n-placeholder="search_sources_ph" />
+              </div>
+              <div class="chip-row" role="group" aria-label="Filter kategori sumber">
+                <button type="button" class="mode-chip is-selected" data-source-cat="all" data-i18n="src_cat_all">Semua</button>
+                <button type="button" class="mode-chip" data-source-cat="bl">Yaoi / BL</button>
+                <button type="button" class="mode-chip" data-source-cat="gl">Yuri / GL</button>
+                <button type="button" class="mode-chip" data-source-cat="id">Indonesia</button>
+                <button type="button" class="mode-chip" data-source-cat="en">English</button>
+              </div>
+              <div class="source-grid-mini" id="source-results"></div>
+              <p class="empty-msg" id="source-empty-msg" hidden data-i18n="src_empty">Tidak ada sumber contoh yang cocok dengan kata kunci tersebut. Coba hapus filter atau cari nama lain.</p>
+            </div>
+          </div>
+        </aside>
+      </div>
+    </section>
+
+    <section class="overview-section" id="overview">
+      <div class="container overview-grid">
+        <div class="overview-intro">
+          <h2 data-i18n="ov_title">Satu aplikasi untuk membaca, melacak, dan mengelola pustaka komik.</h2>
+          <p data-i18n="ov_p1">
+            MangZenn dirancang untuk pembaca manga dan webtoon di Android yang menginginkan kontrol penuh atas sumber bacaan, tata letak reader, dan cadangan pustaka tanpa iklan maupun pelacakan tersembunyi.
+          </p>
+          <p data-i18n="ov_p2">
+            Semua katalog sumber sudah terpasang langsung di dalam APK dan diperbarui otomatis melalui mekanisme OTA parser, sehingga Anda cukup memasang satu file tanpa repot mencari repositori ekstensi pihak ketiga.
+          </p>
+          <ul class="fact-list">
+            <li><strong data-i18n="ov_fact1_k">Sumber Bawaan Lengkap:</strong> <span data-i18n="ov_fact1_v">900+ katalog Indonesia, Inggris, dan multilingual siap pakai.</span></li>
+            <li><strong data-i18n="ov_fact2_k">Open-Source &amp; Bersih:</strong> <span data-i18n="ov_fact2_v">Kode sumber terbuka GPL-3.0, tanpa iklan dan tanpa modul pelacakan komersial.</span></li>
+            <li><strong data-i18n="ov_fact3_k">Arsip Lokal CBZ:</strong> <span data-i18n="ov_fact3_v">Buka file komik lokal serta kelola unduhan chapter langsung untuk baca offline.</span></li>
+          </ul>
+        </div>
+
+        <div class="comparison-panel">
+          <h3 data-i18n="why_title">Masalah Umum &amp; Solusi di MangZenn</h3>
+          <div class="problem-list">
+            <div class="problem-row">
+              <div class="problem-q" data-i18n="prob_1_q">Situs komik atau host gambar diblokir ISP</div>
+              <div class="problem-a" data-i18n="prob_1_a">Cloudflare DoH aktif default dengan fallback AdGuard/Google DNS, ditambah pemulihan gambar otomatis lewat proxy wsrv.nl saat host utama gagal memuat.</div>
+            </div>
+            <div class="problem-row">
+              <div class="problem-q" data-i18n="prob_2_q">Harus menekan tombol Update setiap ingin cek Feed</div>
+              <div class="problem-a" data-i18n="prob_2_a">Mulai v2.3.0, Feed mengecek chapter baru secara otomatis setiap kali MangZenn dibuka dengan jeda cerdas 30 menit agar hemat baterai dan aman dari batas rate limit.</div>
+            </div>
+            <div class="problem-row">
+              <div class="problem-q" data-i18n="prob_3_q">Banner iklan berulang di dalam halaman chapter</div>
+              <div class="problem-a" data-i18n="prob_3_a">Cukup gosok ke kiri/kanan pada gambar banner dengan Erase Gesture agar gambar identik disembunyikan di seluruh chapter.</div>
+            </div>
+            <div class="problem-row">
+              <div class="problem-q" data-i18n="prob_4_q">Sulit mencari katalog Yuri/GL dan Yaoi/BL khusus</div>
+              <div class="problem-a" data-i18n="prob_4_a">Tersedia filter Yuri, GL, Yaoi, dan BL di Explore lengkap dengan pencocokan alias lintas sumber, sumber bawaan KomikBL, serta preset ID dan EN otomatis.</div>
+            </div>
           </div>
         </div>
       </div>
     </section>
 
-    <section id="install" class="install-section">
+    <section class="features-section" id="features">
       <div class="container">
-        <div class="section-header">
-          <h2>How to Install</h2>
-          <p>Sideload cleanly on Android 6.0 (Marshmallow) or newer in three quick steps.</p>
+        <div class="section-head">
+          <h2 data-i18n="feat_title">Jelajahi Fitur Utama MangZenn</h2>
+          <p data-i18n="feat_subtitle">Pilih kategori di bawah untuk melihat kemampuan detail tiap modul aplikasi.</p>
         </div>
-        <div class="steps-grid">
-          <div class="step-card">
-            <span class="step-num">1</span>
-            <h3>Download the APK</h3>
-            <p>Tap <strong>Download Latest APK</strong> above to grab the signed release build directly from GitHub Releases.</p>
+
+        <div class="feature-tabs" role="tablist" aria-label="Kategori fitur MangZenn">
+          <button type="button" role="tab" class="feature-tab is-active" id="ftab-reader" aria-selected="true" aria-controls="fpanel-view" data-feature-cat="reader" data-i18n="fcat_reader">Reader &amp; Format</button>
+          <button type="button" role="tab" class="feature-tab" id="ftab-sources" aria-selected="false" aria-controls="fpanel-view" data-feature-cat="sources" tabindex="-1" data-i18n="fcat_sources">Sumber &amp; Genre</button>
+          <button type="button" role="tab" class="feature-tab" id="ftab-feed" aria-selected="false" aria-controls="fpanel-view" data-feature-cat="feed" tabindex="-1" data-i18n="fcat_feed">Feed &amp; Tracking</button>
+          <button type="button" role="tab" class="feature-tab" id="ftab-network" aria-selected="false" aria-controls="fpanel-view" data-feature-cat="network" tabindex="-1" data-i18n="fcat_network">Jaringan &amp; Privasi</button>
+        </div>
+
+        <div class="feature-showcase" id="fpanel-view" role="tabpanel" aria-labelledby="ftab-reader">
+          <div class="showcase-lead">
+            <span class="showcase-badge mono" id="f-badge">READER ENGINE</span>
+            <h3 id="f-heading">Pengalaman Baca Presisi di Semua Jenis Layar</h3>
+            <p id="f-summary">Switch instan antara mode Webtoon panjang, manga kanan-ke-kiri, standar halaman, hingga mode khusus layar E-Ink dengan pemangkasan tepi otomatis.</p>
           </div>
-          <div class="step-card">
-            <span class="step-num">2</span>
-            <h3>Allow Installation</h3>
-            <p>Open the downloaded <code>.apk</code> file and allow your browser or file manager to install apps when prompted.</p>
+          <ul class="showcase-points" id="f-points"></ul>
+        </div>
+      </div>
+    </section>
+
+    <section class="download-section" id="download">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="dl_title">Pusat Unduhan &amp; Riwayat Rilis</h2>
+          <p data-i18n="dl_subtitle">Semua APK ditandatangani resmi lewat GitHub Actions dengan Package ID com.cocoyiyi88.mangzenn sehingga dapat diperbarui langsung tanpa hapus data.</p>
+        </div>
+
+        <div class="download-grid">
+          <div class="release-board">
+            <div class="release-toolbar">
+              <span class="release-board-label" data-i18n="dl_pick">Pilih Versi Rilis:</span>
+              <div class="release-pills" id="release-pills" role="group" aria-label="Pilih versi rilis GitHub">
+                <button type="button" class="release-pill is-selected mono" disabled>v2.3.0</button>
+              </div>
+            </div>
+
+            <div class="release-card" id="release-card">
+              <div class="release-card-top">
+                <div>
+                  <h3 id="release-title">MangZenn v2.3.0</h3>
+                  <p class="release-sub mono" id="release-file-meta">Memeriksa detail aset dari GitHub Releases...</p>
+                </div>
+                <a id="release-dl-btn" href="https://github.com/cocoyiyi88/MangZenn/releases/latest" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                  <span id="release-dl-label" data-i18n="btn_dl_selected">Unduh APK</span>
+                </a>
+              </div>
+              <div class="release-notes" id="release-notes">Memuat catatan rilis terbaru dari GitHub...</div>
+              <div class="release-card-foot">
+                <a id="release-link" href="https://github.com/cocoyiyi88/MangZenn/releases" target="_blank" rel="noopener noreferrer" class="text-link" data-i18n="dl_view_gh">Buka Halaman Rilis di GitHub</a>
+              </div>
+            </div>
           </div>
-          <div class="step-card">
-            <span class="step-num">3</span>
-            <h3>Enable Sources &amp; Read</h3>
-            <p>Open MangZenn, enable your preferred catalogues in Settings &rarr; Sources, or import local CBZ archives.</p>
+
+          <div class="install-guide">
+            <h3 data-i18n="inst_title">Cara Memasang &amp; Memperbarui APK</h3>
+            <ol class="install-steps">
+              <li>
+                <strong data-i18n="inst_1_t">Unduh APK Resmi</strong>
+                <span data-i18n="inst_1_d">Pilih versi terbaru di samping (atau dari GitHub Releases) lalu tunggu unduhan selesai di Android Anda.</span>
+              </li>
+              <li>
+                <strong data-i18n="inst_2_t">Izinkan Pemasangan Aplikasi</strong>
+                <span data-i18n="inst_2_d">Saat membuka file .apk, aktifkan izin "Install unknown apps" untuk browser atau file manager Anda.</span>
+              </li>
+              <li>
+                <strong data-i18n="inst_3_t">Timpa Langsung Saat Update</strong>
+                <span data-i18n="inst_3_d">Jika sudah memasang versi v2.x sebelumnya, cukup instal langsung untuk memperbarui tanpa menghapus favorit maupun riwayat baca.</span>
+              </li>
+              <li>
+                <strong data-i18n="inst_4_t">Aktifkan Sumber &amp; Preset</strong>
+                <span data-i18n="inst_4_d">Buka MangZenn, jelajahi tab Source atau pilih preset Yuri / GL dan Yaoi / BL yang sudah disiapkan otomatis.</span>
+              </li>
+            </ol>
           </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="faq-section" id="faq">
+      <div class="container">
+        <div class="section-head">
+          <h2 data-i18n="faq_title">Pertanyaan yang Sering Diajukan</h2>
+          <p data-i18n="faq_subtitle">Informasi teknis singkat seputar pemasangan, sumber komik, Feed otomatis, dan keamanan.</p>
+        </div>
+
+        <div class="faq-list">
+          <details class="faq-item" open>
+            <summary data-i18n="faq_1_q">Apakah MangZenn memerlukan repositori ekstensi tambahan?</summary>
+            <p data-i18n="faq_1_a">Tidak. Lebih dari 900 sumber (termasuk KomikBL, YuriLab, Kiryuu, KomikIndo.ch, BacaKomik, MangaDex, DynastyScans, dan Mangago) sudah terpasang di dalam satu APK dan mendapat perbaikan otomatis melalui OTA parser.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_2_q">Bagaimana cara kerja auto-update Feed saat membuka aplikasi?</summary>
+            <p data-i18n="faq_2_a">Setiap kali MangZenn dibuka atau kembali ke layar depan, sistem memeriksa apakah jeda 30 menit sudah terlewati dan jaringan tersedia. Jika memenuhi syarat, tracker langsung berjalan di latar belakang tanpa perlu menekan tombol Update. Anda dapat mematikannya kapan saja di Settings, New chapters.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_3_q">Kenapa gambar atau situs tertentu di HP saya sulit terbuka, dan bagaimana MangZenn mengatasinya?</summary>
+            <p data-i18n="faq_3_a">Beberapa operator memblokir DNS atau host gambar tertentu. MangZenn mengaktifkan Cloudflare DoH secara default dengan fallback ke AdGuard dan Google DNS, serta otomatis mencoba memuat ulang cover atau halaman chapter lewat proxy wsrv.nl ketika host langsung gagal.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_4_q">Di mana sumber dan genre Yuri/GL maupun Yaoi/BL berada?</summary>
+            <p data-i18n="faq_4_a">Filter genre Yuri, GL, Yaoi, dan BL tersedia langsung di menu Explore (dengan pencocokan alias seperti Girls' Love, Shoujo Ai, Boys' Love, dan Shounen Ai). Selain itu, preset Yuri / GL (ID &amp; EN) dan Yaoi / BL (ID &amp; EN) beserta sumber seperti KomikBL dan YuriLab otomatis disiapkan saat pertama kali dijalankan.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_5_q">Bisakah membaca file komik lokal seperti CBZ di MangZenn?</summary>
+            <p data-i18n="faq_5_a">Ya. MangZenn mendukung membaca dan mengunduh arsip lokal CBZ/ZIP serta format gambar JPEG XL (.jxl), WebP, AVIF, PNG, dan JPEG secara penuh bahkan tanpa koneksi internet.</p>
+          </details>
+
+          <details class="faq-item">
+            <summary data-i18n="faq_6_q">Apakah APK MangZenn aman dan open-source?</summary>
+            <p data-i18n="faq_6_a">Ya. Seluruh kode sumber MangZenn tersedia secara publik di GitHub cocoyiyi88/MangZenn di bawah lisensi GPL-3.0, dikompilasi otomatis oleh GitHub Actions, bebas iklan, dan mendukung backup/restore lokal maupun Telegram secara privat.</p>
+          </details>
         </div>
       </div>
     </section>
@@ -213,13 +391,16 @@
   <footer class="site-footer">
     <div class="container footer-inner">
       <div class="footer-brand">
-        <img src="./assets/icon.svg" alt="MangZenn" width="24" height="24" />
-        <span><strong>MangZenn</strong> &bull; Maintained by <a href="https://github.com/cocoyiyi88" target="_blank" rel="noopener noreferrer">cocoyiyi88</a></span>
+        <img src="./assets/icon.svg" alt="" width="24" height="24" />
+        <span><strong>MangZenn</strong> &bull; <span data-i18n="footer_maintained">Dikelola oleh</span> <a href="https://github.com/cocoyiyi88" target="_blank" rel="noopener noreferrer" class="text-link">cocoyiyi88</a></span>
       </div>
       <div class="footer-links">
-        <span>Maintained by <a href="https://github.com/cocoyiyi88" target="_blank" rel="noopener noreferrer">cocoyiyi88</a></span>
-        <span>&bull;</span>
-        <span>Licensed under <a href="https://github.com/cocoyiyi88/MangZenn/blob/main/LICENSE" target="_blank" rel="noopener noreferrer">GPL-3.0</a></span>
+        <a href="https://github.com/cocoyiyi88/MangZenn" target="_blank" rel="noopener noreferrer" class="text-link">GitHub</a>
+        <span aria-hidden="true">/</span>
+        <a href="https://github.com/cocoyiyi88/MangZenn/releases" target="_blank" rel="noopener noreferrer" class="text-link" data-i18n="footer_releases">Rilis APK</a>
+        <span aria-hidden="true">/</span>
+        <a href="https://github.com/cocoyiyi88/MangZenn/blob/main/LICENSE" target="_blank" rel="noopener noreferrer" class="text-link">GPL-3.0</a>
+        <button type="button" class="copy-mini-btn" id="share-site-btn" data-i18n="btn_share">Salin Link Website</button>
       </div>
     </div>
   </footer>

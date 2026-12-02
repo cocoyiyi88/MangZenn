@@ -135,6 +135,7 @@ class TrackWorker @AssistedInject constructor(
 		if (tracks.isEmpty()) {
 			return Result.success()
 		}
+		settings.lastTrackerAutoCheckAt = System.currentTimeMillis()
 
 		val notifications = checkUpdatesAsync(tracks)
 		Log.i(LOG_TAG, "doWorkImpl: checked ${tracks.size} track(s), ${notifications.size} produced notifications")
@@ -417,6 +418,15 @@ class TrackWorker @AssistedInject constructor(
 				.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
 				.build()
 			// One at a time: each is a check of every tracked title, and refreshing again means nothing while one is on
+			workManager.enqueueUniqueWork(TAG_ONESHOT, ExistingWorkPolicy.KEEP, request)
+		}
+
+		fun startAutoCheck() {
+			val request = OneTimeWorkRequestBuilder<TrackWorker>()
+				.setConstraints(createConstraints())
+				.addTag(TAG_ONESHOT)
+				.setExpedited(OutOfQuotaPolicy.RUN_AS_NON_EXPEDITED_WORK_REQUEST)
+				.build()
 			workManager.enqueueUniqueWork(TAG_ONESHOT, ExistingWorkPolicy.KEEP, request)
 		}
 

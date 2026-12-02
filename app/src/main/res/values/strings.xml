@@ -1247,4 +1247,6 @@ Optional — skip it and you appear as anon.</string>
 	<string name="sources_version_downloaded">%1$s, updated since the app was installed</string>
 	<string name="sources_up_to_date">Manga sources are up to date</string>
 	<string name="sources_updated">Manga sources updated</string>
+	<string name="tracker_auto_open_title">Auto-update on app open</string>
+	<string name="tracker_auto_open_summary">Check for new chapters automatically when opening MangZenn (30-minute cooldown)</string>
 </resources>
