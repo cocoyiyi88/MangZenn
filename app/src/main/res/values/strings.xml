@@ -1249,4 +1249,10 @@ Optional — skip it and you appear as anon.</string>
 	<string name="sources_updated">Manga sources updated</string>
 	<string name="tracker_auto_open_title">Auto-update on app open</string>
 	<string name="tracker_auto_open_summary">Check for new chapters automatically when opening MangZenn (30-minute cooldown)</string>
+	<string name="take_snapshot">1-tap snapshot</string>
+	<string name="snapshot_saved">Snapshot saved to Gallery (Pictures/MangZenn)</string>
+	<string name="snapshot_failed">Unable to capture snapshot</string>
+	<string name="snapshot_blocked">Snapshots are blocked by your privacy settings</string>
+	<string name="reader_snapshot_button">Floating 1-tap snapshot button</string>
+	<string name="reader_snapshot_button_summary">Show a subtle camera button in the reader to capture the visible scene with one tap</string>
 </resources>

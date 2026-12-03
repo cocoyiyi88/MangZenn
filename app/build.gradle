@@ -54,8 +54,8 @@ android {
 		applicationId 'com.cocoyiyi88.mangzenn'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 2300
-        versionName = '2.3.0'
+		versionCode = 2400
+        versionName = '2.4.0'
 		generatedDensities = []
 		ndk {
 			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these

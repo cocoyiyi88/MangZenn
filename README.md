@@ -17,8 +17,9 @@
 
 ---
 
-## Features (v2.3.0)
+## Features (v2.4.0)
 
+- **1-Tap Reader Snapshot**: Capture the exact comic scene currently on screen (clean without reader bars or status UI) straight to Gallery (`Pictures/MangZenn`) with instant Share via floating reader button, toolbar control, or configurable Tap Action.
 - **Auto-Update Feed on App Open**: Automatically checks tracked favorites and history for new chapters whenever you open MangZenn (with a 30-minute cooldown and a toggle in **Settings &rarr; New chapters**).
 - **Yuri/GL &amp; Yaoi/BL Support**: Dedicated **Yuri**, **GL**, **Yaoi**, and **BL** genre filters in Explore with canonical cross-source tag alias matching (`Girls' Love`, `Shoujo Ai`, `Boys' Love`, `Shounen Ai`), built-in Indonesian **KomikBL** (`komikbl.com`) source, and pre-configured **Yuri / GL (ID &amp; EN)** &amp; **Yaoi / BL (ID &amp; EN)** Source Presets.
 - **Resilient Network &amp; Auto-Recovery**: Cloudflare DNS over HTTPS enabled out-of-the-box with automatic AdGuard/Google DoH fallback, plus direct-first image loading with automatic `wsrv.nl` proxy self-healing when a cover or page host is blocked.

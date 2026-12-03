@@ -101,6 +101,7 @@ class ReaderControlDelegate(
 			TapAction.CHAPTER_PREV -> listener.switchChapterBy(-1)
 			TapAction.TOGGLE_UI -> listener.toggleUiVisibility()
 			TapAction.SHOW_MENU -> listener.openMenu()
+			TapAction.SNAPSHOT -> listener.onSnapshotClick()
 		}
 	}
 
@@ -146,6 +147,8 @@ class ReaderControlDelegate(
 		fun openMenu()
 
 		fun onSavePageClick()
+
+		fun onSnapshotClick()
 
 		fun onScrollTimerClick(isLongClick: Boolean)
 

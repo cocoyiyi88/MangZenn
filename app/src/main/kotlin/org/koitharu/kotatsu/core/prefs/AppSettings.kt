@@ -575,6 +575,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderEraseGestureEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_ERASE_GESTURE, true)
 
+	val isReaderSnapshotButtonEnabled: Boolean
+		get() = prefs.getBoolean(KEY_READER_SNAPSHOT_BUTTON, true)
+
 	/**
 	 * A saved layout's EXPLORE used to be the list of sources, which is now the SOURCES tab, so it gets
 	 * that tab beside the new screen, once. Removing it afterwards has to stick, hence the flag. A bar
@@ -960,6 +963,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_SSL_BYPASS = "ssl_bypass"
 		const val KEY_READER_AUTOSCROLL_SPEED = "as_speed"
 		const val KEY_READER_AUTOSCROLL_FAB = "as_fab"
+		const val KEY_READER_SNAPSHOT_BUTTON = "reader_snapshot_button"
 		const val KEY_MIRROR_SWITCHING = "mirror_switching"
 		const val KEY_PROXY = "proxy"
 		const val KEY_PROXY_TYPE = "proxy_type_2"

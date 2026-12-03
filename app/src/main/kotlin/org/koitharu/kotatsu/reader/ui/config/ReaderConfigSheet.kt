@@ -101,6 +101,7 @@ class ReaderConfigSheet :
 
         binding.checkableGroup.addOnButtonCheckedListener(this)
         binding.buttonSavePage.setOnClickListener(this)
+        binding.buttonSnapshot.setOnClickListener(this)
         binding.buttonScreenRotate.setOnClickListener(this)
         binding.buttonSettings.setOnClickListener(this)
         binding.buttonImageServer.setOnClickListener(this)
@@ -150,6 +151,11 @@ class ReaderConfigSheet :
 
             R.id.button_save_page -> {
                 findParentCallback(Callback::class.java)?.onSavePageClick() ?: return
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_snapshot -> {
+                findParentCallback(Callback::class.java)?.onSnapshotClick() ?: return
                 dismissAllowingStateLoss()
             }
 
@@ -283,6 +289,8 @@ class ReaderConfigSheet :
         fun onDoubleModeChanged(isEnabled: Boolean)
 
         fun onSavePageClick()
+
+        fun onSnapshotClick()
 
         fun onScrollTimerClick(isLongClick: Boolean)
 

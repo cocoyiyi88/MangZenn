@@ -135,6 +135,13 @@
 			android:summary="@string/reader_zoom_buttons_summary"
 			android:title="@string/reader_zoom_buttons" />
 
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_snapshot"
+			android:key="reader_snapshot_button"
+			android:summary="@string/reader_snapshot_button_summary"
+			android:title="@string/reader_snapshot_button" />
+
 	</PreferenceCategory>
 
 	<PreferenceCategory android:title="@string/reader_group_screen">

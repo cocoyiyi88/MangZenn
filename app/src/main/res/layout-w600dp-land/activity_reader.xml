@@ -12,6 +12,21 @@
 		android:layout_height="match_parent"
 		tools:background="@color/grey" />
 
+	<com.google.android.material.button.MaterialButton
+		android:id="@+id/button_snapshot"
+		style="?materialIconButtonOutlinedStyle"
+		android:layout_width="wrap_content"
+		android:layout_height="wrap_content"
+		android:layout_gravity="bottom|start"
+		android:layout_margin="16dp"
+		android:alpha="0.72"
+		android:contentDescription="@string/take_snapshot"
+		android:visibility="gone"
+		app:backgroundTint="@color/bg_floating_button"
+		app:icon="@drawable/ic_snapshot"
+		app:layout_dodgeInsetEdges="bottom"
+		tools:visibility="visible" />
+
 	<org.koitharu.kotatsu.core.ui.widgets.ZoomControl
 		android:id="@+id/zoomControl"
 		android:layout_width="wrap_content"

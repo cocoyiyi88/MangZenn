@@ -4,12 +4,19 @@ import android.app.assist.AssistContent
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
+import android.graphics.Bitmap
+import android.graphics.Canvas
 import android.graphics.Color
+import android.graphics.Rect
 import android.net.Uri
+import android.os.Build
 import android.os.Bundle
+import android.os.Handler
+import android.os.Looper
 import android.view.Gravity
 import android.view.KeyEvent
 import android.view.MotionEvent
+import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
 import android.view.WindowManager
@@ -34,6 +41,7 @@ import androidx.window.layout.FoldingFeature
 import androidx.window.layout.WindowInfoTracker
 import com.google.android.material.snackbar.Snackbar
 import dagger.hilt.android.AndroidEntryPoint
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
@@ -55,12 +63,14 @@ import org.koitharu.kotatsu.core.nav.AppRouter
 import org.koitharu.kotatsu.core.nav.router
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.prefs.ReaderMode
+import org.koitharu.kotatsu.core.prefs.observeAsFlow
 import org.koitharu.kotatsu.core.ui.BaseFullscreenActivity
 import org.koitharu.kotatsu.core.ui.dialog.buildAlertDialog
 import org.koitharu.kotatsu.core.ui.dialog.setCheckbox
 import org.koitharu.kotatsu.core.ui.util.MenuInvalidator
 import org.koitharu.kotatsu.core.ui.widgets.ZoomControl
 import org.koitharu.kotatsu.core.util.IdlingDetector
+import org.koitharu.kotatsu.core.util.ShareHelper
 import org.koitharu.kotatsu.core.util.ext.getThemeDimensionPixelOffset
 import org.koitharu.kotatsu.core.util.ext.hasGlobalPoint
 import org.koitharu.kotatsu.core.util.ext.isAnimationsEnabled
@@ -114,6 +124,9 @@ class ReaderActivity :
     lateinit var pageSaveHelperFactory: PageSaveHelper.Factory
 
     @Inject
+    lateinit var snapshotHelper: SnapshotHelper
+
+    @Inject
     lateinit var scrollTimerFactory: ScrollTimer.Factory
 
     @Inject
@@ -137,6 +150,7 @@ class ReaderActivity :
     private val hideEInkFlashRunnable = Runnable { einkFlashView.isVisible = false }
     private lateinit var einkFlashView: View
     private var eInkFlashCounter = 0
+    private var isCapturingSnapshot = false
 
     // Tracks whether the foldable device is in an unfolded state (half-opened or flat)
     private var isFoldUnfolded: Boolean = false
@@ -156,11 +170,15 @@ class ReaderActivity :
             override fun handleOnBackPressed() = eraseController.onBackPressed()
         }
         onBackPressedDispatcher.addCallback(this, eraseBackCallback)
-        viewBinding.eraseOverlay.onActiveChanged = { eraseBackCallback.isEnabled = it }
+        viewBinding.eraseOverlay.onActiveChanged = {
+            eraseBackCallback.isEnabled = it
+            updateSnapshotButton()
+        }
         offerEraseTutorial()
         viewBinding.zoomControl.listener = this
         viewBinding.actionsView.listener = this
         viewBinding.buttonTimer?.setOnClickListener(this)
+        viewBinding.buttonSnapshot?.setOnClickListener(this)
         idlingDetector.bindToLifecycle(this)
         screenOrientationHelper.applySettings()
         viewModel.isBookmarkAdded.observe(this) { viewBinding.actionsView.isBookmarkAdded = it }
@@ -225,6 +243,8 @@ class ReaderActivity :
         viewModel.isZoomControlsEnabled.observe(this) {
             viewBinding.zoomControl.isVisible = it
         }
+        settings.observeAsFlow(AppSettings.KEY_READER_SNAPSHOT_BUTTON) { isReaderSnapshotButtonEnabled }
+            .observe(this) { updateSnapshotButton() }
         addMenuProvider(ReaderMenuProvider(viewModel) { router.openHiddenImages() })
 
         observeWindowLayout()
@@ -283,6 +303,7 @@ class ReaderActivity :
     override fun onClick(v: View) {
         when (v.id) {
             R.id.button_timer -> onScrollTimerClick(isLongClick = false)
+            R.id.button_snapshot -> onSnapshotClick()
         }
     }
 
@@ -307,9 +328,11 @@ class ReaderActivity :
             eraseController.practice = null
             viewBinding.eraseOverlay.cancel()
             settings.closeTip(AppSettings.TIP_ERASE_TUTORIAL)
+            updateSnapshotButton()
         }
         eraseController.practice = tutorial
         tutorial.start()
+        updateSnapshotButton()
     }
 
     private fun onInitReader(mode: ReaderMode?) {
@@ -343,6 +366,7 @@ class ReaderActivity :
         } else {
             viewBinding.toastView.hide()
         }
+        updateSnapshotButton()
         invalidateOptionsMenu()
     }
 
@@ -463,6 +487,7 @@ class ReaderActivity :
             viewBinding.infoBar.isGone = isUiVisible || (!viewModel.isInfoBarEnabled.value)
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
+            updateSnapshotButton()
             systemUiController.setSystemUiVisible(isUiVisible || !isFullscreen)
             viewBinding.root.requestApplyInsets()
         }
@@ -560,6 +585,144 @@ class ReaderActivity :
 
     override fun onSavePageClick() {
         viewModel.saveCurrentPage(pageSaveHelper)
+    }
+
+    override fun onSnapshotClick() {
+        if (isCapturingSnapshot || !isReaderResumed()) {
+            return
+        }
+        if ((window.attributes.flags and WindowManager.LayoutParams.FLAG_SECURE) != 0) {
+            Snackbar.make(viewBinding.container, R.string.snapshot_blocked, Snackbar.LENGTH_SHORT)
+                .setAnchorView(viewBinding.toolbarDocked)
+                .show()
+            return
+        }
+        val container = viewBinding.container
+        if (container.width <= 0 || container.height <= 0) {
+            return
+        }
+        isCapturingSnapshot = true
+        val overlays = listOfNotNull(
+            viewBinding.appbarTop,
+            viewBinding.toolbarDocked,
+            viewBinding.infoBar,
+            viewBinding.buttonTimer,
+            viewBinding.buttonSnapshot,
+            viewBinding.zoomControl,
+            viewBinding.timerControl,
+            viewBinding.toastView,
+        )
+        val savedVisibilities = overlays.map { view ->
+            val prev = view.visibility
+            if (prev == View.VISIBLE) {
+                view.visibility = View.INVISIBLE
+            }
+            view to prev
+        }
+        fun restoreOverlays() {
+            savedVisibilities.forEach { (view, prev) ->
+                view.visibility = prev
+            }
+        }
+        container.postOnAnimation {
+            if (isDestroyed || isFinishing || container.width <= 0 || container.height <= 0) {
+                restoreOverlays()
+                isCapturingSnapshot = false
+                return@postOnAnimation
+            }
+            val bitmap = Bitmap.createBitmap(container.width, container.height, Bitmap.Config.ARGB_8888)
+            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
+                val loc = IntArray(2)
+                container.getLocationInWindow(loc)
+                val rect = Rect(loc[0], loc[1], loc[0] + container.width, loc[1] + container.height)
+                val captured = try {
+                    PixelCopy.request(
+                        window,
+                        rect,
+                        bitmap,
+                        { copyResult ->
+                            if (copyResult != PixelCopy.SUCCESS) {
+                                Canvas(bitmap).also { container.draw(it) }
+                            }
+                            restoreOverlays()
+                            showSnapshotFlash()
+                            saveCapturedBitmap(bitmap)
+                        },
+                        Handler(Looper.getMainLooper()),
+                    )
+                    true
+                } catch (_: Throwable) {
+                    false
+                }
+                if (!captured) {
+                    Canvas(bitmap).also { container.draw(it) }
+                    restoreOverlays()
+                    showSnapshotFlash()
+                    saveCapturedBitmap(bitmap)
+                }
+            } else {
+                Canvas(bitmap).also { container.draw(it) }
+                restoreOverlays()
+                showSnapshotFlash()
+                saveCapturedBitmap(bitmap)
+            }
+        }
+    }
+
+    private fun saveCapturedBitmap(bitmap: Bitmap) {
+        val manga = viewModel.getMangaOrNull()
+        val state = viewModel.getCurrentState()
+        val chapterNumber = state?.let { s -> manga?.findChapterById(s.chapterId)?.number }
+        val pageNumber = state?.let { it.page + 1 }
+        lifecycleScope.launch {
+            try {
+                val uri = snapshotHelper.saveSnapshot(
+                    bitmap = bitmap,
+                    mangaTitle = manga?.title,
+                    chapterNumber = chapterNumber,
+                    pageNumber = pageNumber,
+                )
+                if (!isDestroyed && !isFinishing) {
+                    Snackbar.make(viewBinding.container, R.string.snapshot_saved, Snackbar.LENGTH_LONG)
+                        .setAnchorView(viewBinding.toolbarDocked)
+                        .setAction(R.string.share) {
+                            ShareHelper(this@ReaderActivity).shareImage(uri)
+                        }
+                        .show()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                if (!isDestroyed && !isFinishing) {
+                    Snackbar.make(viewBinding.container, R.string.snapshot_failed, Snackbar.LENGTH_SHORT)
+                        .setAnchorView(viewBinding.toolbarDocked)
+                        .show()
+                }
+            } finally {
+                bitmap.recycle()
+                isCapturingSnapshot = false
+            }
+        }
+    }
+
+    private fun showSnapshotFlash() {
+        if (!isAnimationsEnabled || isDestroyed || isFinishing) {
+            return
+        }
+        einkFlashView.removeCallbacks(hideEInkFlashRunnable)
+        einkFlashView.animate().cancel()
+        einkFlashView.setBackgroundColor(Color.argb(140, 255, 255, 255))
+        einkFlashView.alpha = 1f
+        einkFlashView.bringToFront()
+        einkFlashView.isVisible = true
+        einkFlashView.animate()
+            .alpha(0f)
+            .setDuration(SNAPSHOT_FLASH_DURATION_MS)
+            .withEndAction {
+                einkFlashView.isVisible = false
+                einkFlashView.alpha = 1f
+            }
+            .start()
     }
 
     override fun onScrollTimerClick(isLongClick: Boolean) {
@@ -718,10 +881,26 @@ class ReaderActivity :
     private fun showEInkFlash() {
         einkFlashView.removeCallbacks(hideEInkFlashRunnable)
         einkFlashView.animate().cancel()
+        einkFlashView.alpha = 1f
         einkFlashView.setBackgroundColor(settings.eInkFlashColor.colorInt)
         einkFlashView.bringToFront()
         einkFlashView.isVisible = true
         einkFlashView.postDelayed(hideEInkFlashRunnable, settings.eInkFlashDuration.toLong())
+    }
+
+    private fun updateSnapshotButton() {
+        val button = viewBinding.buttonSnapshot ?: return
+        val isVisible = settings.isReaderSnapshotButtonEnabled
+            && !viewBinding.appbarTop.isVisible
+            && !viewBinding.layoutLoading.isVisible
+            && !viewBinding.eraseOverlay.isVisible
+            && !viewBinding.eraseTutorial.isVisible
+        if (button.isVisible != isVisible) {
+            if (isAnimationsEnabled) {
+                TransitionManager.beginDelayedTransition(viewBinding.root, Fade().addTarget(button))
+            }
+            button.isVisible = isVisible
+        }
     }
 
     private fun updateScrollTimerButton() {
@@ -784,5 +963,7 @@ class ReaderActivity :
         private const val TOAST_DURATION = 2000L
 
         private const val ERASE_TUTORIAL_DELAY_MS = 1_200L
+
+        private const val SNAPSHOT_FLASH_DURATION_MS = 180L
     }
 }

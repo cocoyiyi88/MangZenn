@@ -15,7 +15,7 @@
       theme_dark: "Gelap",
       theme_light: "Terang",
       hero_title: "Baca manga dan webtoon tanpa batas, langsung dari Android.",
-      hero_subtitle: "MangZenn v2.3.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Dilengkapi auto-update Feed saat aplikasi dibuka, pemulihan jaringan DoH otomatis, Erase Gesture, dukungan JPEG XL, serta preset Yuri/GL dan Yaoi/BL Indonesia maupun Inggris.",
+      hero_subtitle: "MangZenn v2.4.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Dilengkapi Snapshot 1 Ketuk ke Galeri, auto-update Feed saat aplikasi dibuka, pemulihan jaringan DoH otomatis, Erase Gesture, dukungan JPEG XL, serta preset Yuri/GL dan Yaoi/BL Indonesia maupun Inggris.",
       hero_try_demo: "Coba Simulator Aplikasi",
       hero_source: "Repositori GitHub",
       spec_version: "Versi Rilis",
@@ -123,7 +123,7 @@
       theme_dark: "Dark",
       theme_light: "Light",
       hero_title: "Read manga and webtoon without limits on Android.",
-      hero_subtitle: "MangZenn v2.3.0 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Built with automatic Feed updates on app open, resilient DoH network recovery, Erase Gesture, JPEG XL support, and curated Indonesian and English Yuri/GL and Yaoi/BL presets.",
+      hero_subtitle: "MangZenn v2.4.0 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Built with 1-tap Gallery Snapshots, automatic Feed updates on app open, resilient DoH network recovery, Erase Gesture, JPEG XL support, and curated Indonesian and English Yuri/GL and Yaoi/BL presets.",
       hero_try_demo: "Try App Simulator",
       hero_source: "GitHub Repository",
       spec_version: "Latest Version",
@@ -229,6 +229,7 @@
         heading: "Pengalaman Baca Presisi di Semua Jenis Layar",
         summary: "Ganti mode Webtoon, RTL Manga, LTR, Vertikal, atau E-Ink secara instan dengan optimasi halaman ganda dan pembersihan iklan otomatis.",
         points: [
+          { t: "Snapshot 1 Ketuk ke Galeri", d: "Tangkap adegan komik yang sedang tampil bersih tanpa bar reader, langsung masuk ke Pictures/MangZenn plus tombol Bagikan instan." },
           { t: "Erase Gesture & Hidden Images", d: "Gosok kiri-kanan di reader untuk menyembunyikan gambar banner berulang di seluruh chapter." },
           { t: "Dukungan Penuh JPEG XL (.jxl)", d: "Dekoding .jxl cepat pada reader, thumbnail sampul, unduhan chapter, dan arsip CBZ lokal." },
           { t: "Mode E-Ink & Layar Lipat", d: "Preset kontras khusus perangkat E-Ink serta pemisahan dua halaman cerdas untuk tablet/foldable." },
@@ -240,6 +241,7 @@
         heading: "Precision Reading Modes for Every Screen",
         summary: "Switch seamlessly between Webtoon, RTL Manga, LTR, Vertical, and E-Ink layouts with smart double-page detection and ad cleanup.",
         points: [
+          { t: "1-Tap Clean Snapshot", d: "Capture the exact comic scene on screen without reader bars straight to Pictures/MangZenn with an instant Share button." },
           { t: "Erase Gesture & Hidden Images", d: "Rub side-to-side over repeated promo banners to hide matching images across chapters and backups." },
           { t: "Native JPEG XL (.jxl)", d: "Full .jxl rendering inside the reader, covers, chapter downloads, and local CBZ archives." },
           { t: "E-Ink & Foldable Ready", d: "Dedicated E-Ink contrast tuning and automatic double-page split handling for wide screens." },
@@ -755,7 +757,7 @@
     if (!rel) return;
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
-    const tag = rel.tag_name || rel.name || "v2.3.0";
+    const tag = rel.tag_name || rel.name || "v2.4.0";
 
     const titleEl = document.getElementById("release-title");
     const metaEl = document.getElementById("release-file-meta");
@@ -805,7 +807,7 @@
 
       loadedReleases = list;
       const latest = list[0];
-      const tag = latest.tag_name || latest.name || "v2.3.0";
+      const tag = latest.tag_name || latest.name || "v2.4.0";
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
       const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
 

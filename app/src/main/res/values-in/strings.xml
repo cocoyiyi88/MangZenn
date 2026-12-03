@@ -883,4 +883,10 @@
     <string name="hide_empty_sources">Sembunyikan sumber kosong</string>
     <string name="tracker_auto_open_title">Update otomatis saat buka aplikasi</string>
     <string name="tracker_auto_open_summary">Cek chapter baru otomatis saat MangZenn dibuka (jeda 30 menit)</string>
+    <string name="take_snapshot">Snapshot 1 ketuk</string>
+    <string name="snapshot_saved">Snapshot tersimpan ke Galeri (Pictures/MangZenn)</string>
+    <string name="snapshot_failed">Gagal mengambil snapshot</string>
+    <string name="snapshot_blocked">Snapshot diblokir oleh pengaturan privasi screenshot</string>
+    <string name="reader_snapshot_button">Tombol cepat Snapshot 1 ketuk</string>
+    <string name="reader_snapshot_button_summary">Tampilkan tombol kamera tipis di reader untuk langsung menangkap layar komik dalam satu ketukan</string>
 </resources>
