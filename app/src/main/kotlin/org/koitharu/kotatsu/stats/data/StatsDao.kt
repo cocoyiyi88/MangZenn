@@ -50,6 +50,37 @@ abstract class StatsDao {
 	@Upsert
 	abstract suspend fun upsert(entity: StatsEntity)
 
+	@Query("SELECT * FROM stats WHERE manga_id = :mangaId AND started_at = :startedAt")
+	abstract suspend fun findOne(mangaId: Long, startedAt: Long): StatsEntity?
+
+	@Query("SELECT stats.* FROM stats WHERE (SELECT deleted_at FROM history WHERE history.manga_id = stats.manga_id) = 0 ORDER BY stats.started_at ASC")
+	abstract suspend fun findAllActiveSessions(): List<StatsEntity>
+
+	@Query(
+		"""SELECT tags.title AS title, SUM(stats.duration) AS totalDuration
+		FROM stats
+		INNER JOIN manga_tags ON manga_tags.manga_id = stats.manga_id
+		INNER JOIN tags ON tags.tag_id = manga_tags.tag_id
+		WHERE stats.started_at >= :fromDate
+		AND (SELECT deleted_at FROM history WHERE history.manga_id = stats.manga_id) = 0
+		GROUP BY tags.tag_id
+		ORDER BY totalDuration DESC
+		LIMIT :limit""",
+	)
+	abstract suspend fun getTopGenreDurations(fromDate: Long, limit: Int): List<TagDurationStat>
+
+	@Query(
+		"""SELECT manga.source AS sourceName, SUM(stats.duration) AS totalDuration
+		FROM stats
+		INNER JOIN manga ON manga.manga_id = stats.manga_id
+		WHERE stats.started_at >= :fromDate
+		AND (SELECT deleted_at FROM history WHERE history.manga_id = stats.manga_id) = 0
+		GROUP BY manga.source
+		ORDER BY totalDuration DESC
+		LIMIT :limit""",
+	)
+	abstract suspend fun getTopSourceDurations(fromDate: Long, limit: Int): List<SourceDurationStat>
+
 	suspend fun getDurationStats(
 		fromDate: Long,
 		isNsfw: Boolean?,
@@ -95,3 +126,7 @@ abstract class StatsDao {
 }
 
 data class MangaPagesRead(val mangaId: Long, val pages: Int)
+
+data class TagDurationStat(val title: String, val totalDuration: Long)
+
+data class SourceDurationStat(val sourceName: String, val totalDuration: Long)

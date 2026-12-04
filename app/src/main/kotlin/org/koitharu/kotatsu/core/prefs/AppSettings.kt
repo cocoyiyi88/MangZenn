@@ -38,6 +38,8 @@ import org.koitharu.kotatsu.parsers.util.mapNotNullToSet
 import org.koitharu.kotatsu.parsers.util.mapToSet
 import org.koitharu.kotatsu.parsers.util.nullIfEmpty
 import org.koitharu.kotatsu.reader.domain.ReaderColorFilter
+import org.koitharu.kotatsu.sync.data.cloud.CloudSyncProvider
+import org.koitharu.kotatsu.sync.data.cloud.WebDavClient
 import java.io.File
 import java.net.Proxy
 import java.util.EnumSet
@@ -578,6 +580,9 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 	val isReaderSnapshotButtonEnabled: Boolean
 		get() = prefs.getBoolean(KEY_READER_SNAPSHOT_BUTTON, true)
 
+	val isReaderAutoFailoverEnabled: Boolean
+		get() = prefs.getBoolean(KEY_READER_AUTO_FAILOVER, true)
+
 	/**
 	 * A saved layout's EXPLORE used to be the list of sources, which is now the SOURCES tab, so it gets
 	 * that tab beside the new screen, once. Removing it afterwards has to stick, hence the flag. A bar
@@ -674,7 +679,62 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		get() = prefs.getBoolean(KEY_PAGES_SAVE_ASK, true)
 
 	val isStatsEnabled: Boolean
-		get() = prefs.getBoolean(KEY_STATS_ENABLED, false)
+		get() = prefs.getBoolean(KEY_STATS_ENABLED, true)
+
+	var statsDailyGoalMinutes: Int
+		get() = prefs.getInt(KEY_STATS_DAILY_GOAL_MINUTES, 15).coerceIn(0, 240)
+		set(value) = prefs.edit { putInt(KEY_STATS_DAILY_GOAL_MINUTES, value.coerceIn(0, 240)) }
+
+	var cloudSyncProvider: CloudSyncProvider
+		get() = CloudSyncProvider.from(prefs.getString(KEY_CLOUD_SYNC_PROVIDER, null))
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_PROVIDER, value.name) }
+
+	val isCloudSyncAutoEnabled: Boolean
+		get() = prefs.getBoolean(KEY_CLOUD_SYNC_AUTO_ENABLED, true)
+
+	val cloudSyncPeriodHours: Int
+		get() = prefs.getString(KEY_CLOUD_SYNC_PERIOD, null)?.toIntOrNull() ?: SYNC_PERIOD_DEFAULT
+
+	val isCloudSyncWifiOnly: Boolean
+		get() = prefs.getBoolean(KEY_CLOUD_SYNC_WIFI_ONLY, false)
+
+	var cloudSyncDriveUri: Uri?
+		get() = prefs.getString(KEY_CLOUD_SYNC_DRIVE_URI, null)?.toUriOrNull()
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_DRIVE_URI, value?.toString()) }
+
+	var cloudSyncWebDavUrl: String?
+		get() = prefs.getString(KEY_CLOUD_SYNC_WEBDAV_URL, null)?.trim()?.nullIfEmpty()
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_WEBDAV_URL, value?.trim()?.nullIfEmpty()) }
+
+	var cloudSyncWebDavUser: String?
+		get() = prefs.getString(KEY_CLOUD_SYNC_WEBDAV_USER, null)?.trim()?.nullIfEmpty()
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_WEBDAV_USER, value?.trim()?.nullIfEmpty()) }
+
+	var cloudSyncWebDavPass: String?
+		get() = prefs.getString(KEY_CLOUD_SYNC_WEBDAV_PASS, null)?.nullIfEmpty()
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_WEBDAV_PASS, value?.nullIfEmpty()) }
+
+	var cloudSyncWebDavFolder: String
+		get() = prefs.getString(KEY_CLOUD_SYNC_WEBDAV_FOLDER, null)?.trim()?.nullIfEmpty()
+			?: WebDavClient.DEFAULT_FOLDER
+		set(value) = prefs.edit {
+			putString(
+				KEY_CLOUD_SYNC_WEBDAV_FOLDER,
+				value.trim().nullIfEmpty() ?: WebDavClient.DEFAULT_FOLDER,
+			)
+		}
+
+	var cloudSyncLastAt: Long
+		get() = getLongCompat(KEY_CLOUD_SYNC_LAST_AT, 0L)
+		set(value) = prefs.edit { putLong(KEY_CLOUD_SYNC_LAST_AT, value) }
+
+	var cloudSyncLastStatus: String?
+		get() = prefs.getString(KEY_CLOUD_SYNC_LAST_STATUS, null)?.nullIfEmpty()
+		set(value) = prefs.edit { putString(KEY_CLOUD_SYNC_LAST_STATUS, value?.nullIfEmpty()) }
+
+	var cloudSyncLastAutoCheckAt: Long
+		get() = getLongCompat(KEY_CLOUD_SYNC_LAST_AUTO_CHECK, 0L)
+		set(value) = prefs.edit { putLong(KEY_CLOUD_SYNC_LAST_AUTO_CHECK, value) }
 
 	val isAutoLocalChaptersCleanupEnabled: Boolean
 		get() = prefs.getBoolean(KEY_CHAPTERS_CLEAR_AUTO, false)
@@ -964,6 +1024,7 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_READER_AUTOSCROLL_SPEED = "as_speed"
 		const val KEY_READER_AUTOSCROLL_FAB = "as_fab"
 		const val KEY_READER_SNAPSHOT_BUTTON = "reader_snapshot_button"
+		const val KEY_READER_AUTO_FAILOVER = "reader_auto_failover"
 		const val KEY_MIRROR_SWITCHING = "mirror_switching"
 		const val KEY_PROXY = "proxy"
 		const val KEY_PROXY_TYPE = "proxy_type_2"
@@ -996,6 +1057,22 @@ class AppSettings @Inject constructor(@ApplicationContext context: Context) {
 		const val KEY_PAGES_SAVE_DIR = "pages_dir"
 		const val KEY_PAGES_SAVE_ASK = "pages_dir_ask"
 		const val KEY_STATS_ENABLED = "stats_on"
+		const val KEY_STATS_DAILY_GOAL_MINUTES = "stats_daily_goal_minutes"
+		const val KEY_CLOUD_SYNC_PROVIDER = "cloud_sync_provider"
+		const val KEY_CLOUD_SYNC_AUTO_ENABLED = "cloud_sync_auto_enabled"
+		const val KEY_CLOUD_SYNC_PERIOD = "cloud_sync_period"
+		const val KEY_CLOUD_SYNC_WIFI_ONLY = "cloud_sync_wifi_only"
+		const val KEY_CLOUD_SYNC_DRIVE_URI = "cloud_sync_drive_uri"
+		const val KEY_CLOUD_SYNC_DRIVE_SETUP = "cloud_sync_drive_setup"
+		const val KEY_CLOUD_SYNC_WEBDAV_URL = "cloud_sync_webdav_url"
+		const val KEY_CLOUD_SYNC_WEBDAV_USER = "cloud_sync_webdav_user"
+		const val KEY_CLOUD_SYNC_WEBDAV_PASS = "cloud_sync_webdav_pass"
+		const val KEY_CLOUD_SYNC_WEBDAV_FOLDER = "cloud_sync_webdav_folder"
+		const val KEY_CLOUD_SYNC_WEBDAV_CONFIG = "cloud_sync_webdav_config"
+		const val KEY_CLOUD_SYNC_LAST_AT = "cloud_sync_last_at"
+		const val KEY_CLOUD_SYNC_LAST_STATUS = "cloud_sync_last_status"
+		const val KEY_CLOUD_SYNC_LAST_AUTO_CHECK = "cloud_sync_last_auto_check"
+		const val KEY_CLOUD_SYNC_NOW = "cloud_sync_now"
 		const val KEY_FEED_HEADER = "feed_header"
 		const val KEY_SEARCH_SUGGESTION_TYPES = "search_suggest_types"
 		const val KEY_SOURCES_VERSION = "sources_version"

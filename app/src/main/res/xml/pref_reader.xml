@@ -241,6 +241,13 @@
 			android:title="@string/reader_optimize" />
 
 		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_retry"
+			android:key="reader_auto_failover"
+			android:summary="@string/reader_auto_failover_summary"
+			android:title="@string/reader_auto_failover" />
+
+		<SwitchPreferenceCompat
 			android:defaultValue="false"
 			android:icon="@drawable/ic_split_horizontal"
 			android:key="reader_multitask"

@@ -25,4 +25,12 @@
         android:persistent="false"
         android:title="@string/periodic_backups" />
 
+    <PreferenceScreen
+        android:fragment="org.koitharu.kotatsu.settings.SyncSettingsFragment"
+        android:icon="@drawable/ic_sync"
+        android:key="backup_cloud_sync"
+        android:persistent="false"
+        android:summary="@string/cloud_sync_summary"
+        android:title="@string/cloud_sync_title" />
+
 </PreferenceScreen>

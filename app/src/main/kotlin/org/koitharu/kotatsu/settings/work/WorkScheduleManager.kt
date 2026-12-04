@@ -6,8 +6,10 @@ import kotlinx.coroutines.launch
 import org.koitharu.kotatsu.core.prefs.AppSettings
 import org.koitharu.kotatsu.core.util.ext.processLifecycleScope
 import org.koitharu.kotatsu.suggestions.ui.SuggestionsWorker
-import org.koitharu.kotatsu.tracker.domain.TrackerUnstuckMigrationUseCase
+import org.koitharu.kotatsu.sync.data.cloud.CloudSyncProvider
 import org.koitharu.kotatsu.sync.domain.SyncController
+import org.koitharu.kotatsu.sync.work.CloudSyncWorker
+import org.koitharu.kotatsu.tracker.domain.TrackerUnstuckMigrationUseCase
 import org.koitharu.kotatsu.tracker.work.TrackWorker
 import javax.inject.Inject
 import javax.inject.Provider
@@ -20,6 +22,7 @@ class WorkScheduleManager @Inject constructor(
 	private val trackerScheduler: TrackWorker.Scheduler,
 	private val trackerUnstuckMigrationProvider: Provider<TrackerUnstuckMigrationUseCase>,
 	private val syncController: SyncController,
+	private val cloudSyncScheduler: CloudSyncWorker.Scheduler,
 ) : SharedPreferences.OnSharedPreferenceChangeListener {
 
 	override fun onSharedPreferenceChanged(sharedPreferences: SharedPreferences?, key: String?) {
@@ -40,6 +43,17 @@ class WorkScheduleManager @Inject constructor(
 			)
 
 			AppSettings.KEY_SYNC_PERIOD -> syncController.updateSyncSchedule()
+
+			AppSettings.KEY_CLOUD_SYNC_PROVIDER,
+			AppSettings.KEY_CLOUD_SYNC_AUTO_ENABLED,
+			AppSettings.KEY_CLOUD_SYNC_PERIOD,
+			AppSettings.KEY_CLOUD_SYNC_WIFI_ONLY,
+			AppSettings.KEY_CLOUD_SYNC_DRIVE_URI,
+			AppSettings.KEY_CLOUD_SYNC_WEBDAV_URL -> updateWorker(
+				scheduler = cloudSyncScheduler,
+				isEnabled = isCloudPeriodicSyncEnabled(),
+				force = true,
+			)
 		}
 	}
 
@@ -48,6 +62,7 @@ class WorkScheduleManager @Inject constructor(
 		processLifecycleScope.launch(Dispatchers.Default) {
 			updateWorkerImpl(trackerScheduler, settings.isTrackerEnabled, true) // always force due to adaptive interval
 			updateWorkerImpl(suggestionScheduler, settings.isSuggestionsEnabled, false)
+			updateWorkerImpl(cloudSyncScheduler, isCloudPeriodicSyncEnabled(), false)
 			// Periodic syncs are registered with the system rather than WorkManager, so they have to be
 			// re-asserted here for accounts added before this setting existed.
 			syncController.updateSyncSchedule()
@@ -57,6 +72,16 @@ class WorkScheduleManager @Inject constructor(
 			// Runs at most once per install (gated by a settings flag).
 			trackerUnstuckMigrationProvider.get().runIfNeeded()
 		}
+	}
+
+	private fun isCloudPeriodicSyncEnabled(): Boolean {
+		return settings.isCloudSyncAutoEnabled &&
+			settings.cloudSyncPeriodHours > 0 &&
+			when (settings.cloudSyncProvider) {
+				CloudSyncProvider.NONE -> false
+				CloudSyncProvider.GOOGLE_DRIVE -> settings.cloudSyncDriveUri != null
+				CloudSyncProvider.WEBDAV -> !settings.cloudSyncWebDavUrl.isNullOrBlank()
+			}
 	}
 
 	private fun updateWorker(scheduler: PeriodicWorkScheduler, isEnabled: Boolean, force: Boolean) {

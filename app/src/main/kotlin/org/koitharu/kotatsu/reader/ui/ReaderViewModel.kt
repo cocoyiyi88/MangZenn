@@ -71,12 +71,14 @@ import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.sizeOrZero
 import org.koitharu.kotatsu.reader.domain.ChaptersLoader
 import org.koitharu.kotatsu.reader.domain.DetectReaderModeUseCase
 import org.koitharu.kotatsu.reader.domain.PageLoader
+import org.koitharu.kotatsu.reader.domain.ReaderMirrorResolver
 import org.koitharu.kotatsu.reader.ui.config.ReaderSettings
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import org.koitharu.kotatsu.reader.ui.pager.ReaderUiState
@@ -102,6 +104,7 @@ class ReaderViewModel @Inject constructor(
     settings: AppSettings,
     private val pageLoader: PageLoader,
     private val chaptersLoader: ChaptersLoader,
+    private val mirrorResolver: ReaderMirrorResolver,
     private val appShortcutManager: AppShortcutManager,
     private val detailsLoadUseCase: DetailsLoadUseCase,
     private val historyUpdateUseCase: HistoryUpdateUseCase,
@@ -131,12 +134,44 @@ class ReaderViewModel @Inject constructor(
 
     init {
         mangaDetails.value = intent.manga?.let { MangaDetails(it) }
+        chaptersLoader.fallbackPagesResolver = { chapter ->
+            val primaryManga = getMangaOrNull()
+            if (primaryManga != null) {
+                mirrorResolver.resolveChapterPages(primaryManga, chapter)?.also { res ->
+                    if (res.isFirstSwitchToSource) {
+                        onMirrorFallback.call(res.mirrorSource)
+                    }
+                }?.pages
+            } else {
+                null
+            }
+        }
+        pageLoader.fallbackPageResolver = { failedPage, _ ->
+            val primaryManga = getMangaOrNull()
+            val readerPage = content.value.pages.firstOrNull { it.id == failedPage.id }
+            val chapter = readerPage?.let { chaptersLoader.peekChapter(it.chapterId) }
+            if (primaryManga != null && readerPage != null && chapter != null) {
+                mirrorResolver.resolvePageFallback(
+                    primaryManga = primaryManga,
+                    chapter = chapter,
+                    failedPage = failedPage,
+                    pageIndex = readerPage.index,
+                )?.also { res ->
+                    if (res.isFirstSwitchToSource) {
+                        onMirrorFallback.call(res.mirrorSource)
+                    }
+                }?.page
+            } else {
+                null
+            }
+        }
     }
 
     val readerMode = MutableStateFlow<ReaderMode?>(null)
     val onPageSaved = MutableEventFlow<Collection<Uri>>()
     val onLoadingError = MutableEventFlow<Throwable>()
     val onShowToast = MutableEventFlow<Int>()
+    val onMirrorFallback = MutableEventFlow<MangaSource>()
     val onAskNsfwIncognito = MutableEventFlow<Unit>()
     val uiState = MutableStateFlow<ReaderUiState?>(null)
 
@@ -255,8 +290,15 @@ class ReaderViewModel @Inject constructor(
     }
 
     fun reload() {
+        mirrorResolver.reset()
         loadingJob?.cancel()
         loadImpl()
+    }
+
+    override fun onCleared() {
+        super.onCleared()
+        chaptersLoader.fallbackPagesResolver = null
+        pageLoader.fallbackPageResolver = null
     }
 
     fun onPause() {

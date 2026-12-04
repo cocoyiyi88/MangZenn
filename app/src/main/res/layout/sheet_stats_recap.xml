@@ -1,0 +1,268 @@
+<?xml version="1.0" encoding="utf-8"?>
+<LinearLayout
+	xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:app="http://schemas.android.com/apk/res-auto"
+	xmlns:tools="http://schemas.android.com/tools"
+	android:layout_width="match_parent"
+	android:layout_height="wrap_content"
+	android:orientation="vertical"
+	android:paddingBottom="@dimen/screen_padding">
+
+	<org.koitharu.kotatsu.core.ui.sheet.AdaptiveSheetHeaderBar
+		android:id="@+id/headerBar"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		app:title="@string/stats_recap_title" />
+
+	<ScrollView
+		android:id="@+id/scrollView"
+		android:layout_width="match_parent"
+		android:layout_height="wrap_content"
+		android:clipToPadding="false">
+
+		<LinearLayout
+			android:layout_width="match_parent"
+			android:layout_height="wrap_content"
+			android:orientation="vertical"
+			android:paddingHorizontal="@dimen/screen_padding">
+
+			<TextView
+				android:id="@+id/text_subtitle"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:textAppearance="?attr/textAppearanceLabelLarge"
+				android:textColor="?attr/colorPrimary"
+				tools:text="Month  •  Night Owl Reader" />
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="12dp"
+				android:orientation="horizontal">
+
+				<com.google.android.material.card.MaterialCardView
+					style="@style/Widget.Material3.CardView.Outlined"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:layout_weight="1"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/stats_recap_time"
+							android:textAppearance="?attr/textAppearanceLabelMedium"
+							android:textColor="?android:attr/textColorSecondary" />
+
+						<TextView
+							android:id="@+id/text_time"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="4dp"
+							android:textAppearance="?attr/textAppearanceTitleLarge"
+							android:textStyle="bold"
+							tools:text="4h 20m" />
+
+					</LinearLayout>
+
+				</com.google.android.material.card.MaterialCardView>
+
+				<com.google.android.material.card.MaterialCardView
+					style="@style/Widget.Material3.CardView.Outlined"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="6dp"
+					android:layout_weight="1"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/stats_recap_pages"
+							android:textAppearance="?attr/textAppearanceLabelMedium"
+							android:textColor="?android:attr/textColorSecondary" />
+
+						<TextView
+							android:id="@+id/text_pages"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="4dp"
+							android:textAppearance="?attr/textAppearanceTitleLarge"
+							android:textStyle="bold"
+							tools:text="412" />
+
+					</LinearLayout>
+
+				</com.google.android.material.card.MaterialCardView>
+
+			</LinearLayout>
+
+			<LinearLayout
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="10dp"
+				android:orientation="horizontal">
+
+				<com.google.android.material.card.MaterialCardView
+					style="@style/Widget.Material3.CardView.Outlined"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginEnd="6dp"
+					android:layout_weight="1"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/stats_streak_label"
+							android:textAppearance="?attr/textAppearanceLabelMedium"
+							android:textColor="?android:attr/textColorSecondary" />
+
+						<TextView
+							android:id="@+id/text_streak_value"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="4dp"
+							android:textAppearance="?attr/textAppearanceTitleLarge"
+							android:textStyle="bold"
+							tools:text="5 days" />
+
+					</LinearLayout>
+
+				</com.google.android.material.card.MaterialCardView>
+
+				<com.google.android.material.card.MaterialCardView
+					style="@style/Widget.Material3.CardView.Outlined"
+					android:layout_width="0dp"
+					android:layout_height="wrap_content"
+					android:layout_marginStart="6dp"
+					android:layout_weight="1"
+					app:cardBackgroundColor="?attr/colorSurfaceContainerLow">
+
+					<LinearLayout
+						android:layout_width="match_parent"
+						android:layout_height="wrap_content"
+						android:orientation="vertical"
+						android:padding="12dp">
+
+						<TextView
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:text="@string/stats_recap_titles"
+							android:textAppearance="?attr/textAppearanceLabelMedium"
+							android:textColor="?android:attr/textColorSecondary" />
+
+						<TextView
+							android:id="@+id/text_titles_count"
+							android:layout_width="wrap_content"
+							android:layout_height="wrap_content"
+							android:layout_marginTop="4dp"
+							android:textAppearance="?attr/textAppearanceTitleLarge"
+							android:textStyle="bold"
+							tools:text="9" />
+
+					</LinearLayout>
+
+				</com.google.android.material.card.MaterialCardView>
+
+			</LinearLayout>
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="16dp"
+				android:text="@string/stats_top_genres"
+				android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+			<com.google.android.material.chip.ChipGroup
+				android:id="@+id/chipGroup_genres"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="6dp" />
+
+			<TextView
+				android:id="@+id/text_genres_empty"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:text="@string/stats_recap_no_genres"
+				android:textAppearance="?attr/textAppearanceBodySmall"
+				android:textColor="?android:attr/textColorSecondary"
+				android:visibility="gone" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:text="@string/stats_peak_rhythm"
+				android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+			<TextView
+				android:id="@+id/text_peak_rhythm"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="?attr/textAppearanceBodyMedium"
+				tools:text="Saturday  •  22:00" />
+
+			<TextView
+				android:id="@+id/text_top_source"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:textAppearance="?attr/textAppearanceBodySmall"
+				android:textColor="?android:attr/textColorSecondary"
+				android:visibility="gone"
+				tools:text="Most-used source: KomikBL"
+				tools:visibility="visible" />
+
+			<TextView
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="14dp"
+				android:text="@string/stats_top_titles"
+				android:textAppearance="?attr/textAppearanceTitleSmall" />
+
+			<TextView
+				android:id="@+id/text_top_titles"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="4dp"
+				android:lineSpacingExtra="4dp"
+				android:textAppearance="?attr/textAppearanceBodyMedium"
+				tools:text="1. Title One\n2. Title Two" />
+
+			<com.google.android.material.button.MaterialButton
+				android:id="@+id/button_share_card"
+				style="@style/Widget.Material3.Button"
+				android:layout_width="match_parent"
+				android:layout_height="wrap_content"
+				android:layout_marginTop="18dp"
+				android:layout_marginBottom="8dp"
+				android:text="@string/stats_share_recap_card"
+				app:icon="@drawable/ic_share" />
+
+		</LinearLayout>
+
+	</ScrollView>
+
+</LinearLayout>

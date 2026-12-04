@@ -29,6 +29,7 @@ import org.koitharu.kotatsu.core.ui.list.OnListItemClickListener
 import org.koitharu.kotatsu.core.ui.util.ReversibleActionObserver
 import org.koitharu.kotatsu.core.util.KotatsuColors
 import org.koitharu.kotatsu.core.util.ext.end
+import org.koitharu.kotatsu.core.util.ext.getQuantityStringSafe
 import org.koitharu.kotatsu.core.util.ext.observe
 import org.koitharu.kotatsu.core.util.ext.observeEvent
 import org.koitharu.kotatsu.core.util.ext.setTextAndVisible
@@ -40,6 +41,7 @@ import org.koitharu.kotatsu.list.ui.adapter.ListItemType
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.stats.domain.StatsPeriod
 import org.koitharu.kotatsu.stats.domain.StatsRecord
+import org.koitharu.kotatsu.stats.domain.StatsStreakSummary
 import org.koitharu.kotatsu.stats.ui.views.PieChartView
 
 @AndroidEntryPoint
@@ -64,6 +66,8 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 		viewBinding.chart.onSegmentClickListener = this
 		viewBinding.stubEmpty.setOnInflateListener(this)
 		viewBinding.chipPeriod.setOnClickListener(this)
+		viewBinding.buttonRecap.setOnClickListener(this)
+		viewBinding.layoutDailyGoal.setOnClickListener(this)
 
 		viewModel.isLoading.observe(this) {
 			viewBinding.progressBar.showOrHide(it)
@@ -71,6 +75,7 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 		viewModel.period.observe(this) {
 			viewBinding.chipPeriod.setText(it.titleResId)
 		}
+		viewModel.streakSummary.observe(this, ::bindStreakSummary)
 		viewModel.favoriteCategories.observe(this, ::createCategoriesChips)
 		viewModel.onActionDone.observeEvent(this, ReversibleActionObserver(viewBinding.recyclerView))
 		viewModel.readingStats.observe(this) {
@@ -112,6 +117,11 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 			end = bars.end(v),
 			bottom = bars.bottom,
 		)
+		val cardBaseMargin = resources.getDimensionPixelOffset(R.dimen.screen_padding)
+		viewBinding.cardStreakGoal.updateLayoutParams<ViewGroup.MarginLayoutParams> {
+			marginStart = cardBaseMargin + if (isTablet) 0 else bars.start(v)
+			marginEnd = cardBaseMargin + bars.end(v)
+		}
 		viewBinding.chart.updateLayoutParams<ViewGroup.MarginLayoutParams> {
 			val baseMargin = topMargin
 			bottomMargin = if (isTablet) baseMargin + bars.bottom else baseMargin
@@ -126,6 +136,8 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 	override fun onClick(v: View) {
 		when (v.id) {
 			R.id.chip_period -> showPeriodSelector()
+			R.id.button_recap -> StatsRecapSheet.show(supportFragmentManager)
+			R.id.layout_daily_goal -> showDailyGoalDialog()
 		}
 	}
 
@@ -150,6 +162,11 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 
 	override fun onOptionsItemSelected(item: MenuItem): Boolean {
 		return when (item.itemId) {
+			R.id.action_recap -> {
+				StatsRecapSheet.show(supportFragmentManager)
+				true
+			}
+
 			R.id.action_clear -> {
 				showClearConfirmDialog()
 				true
@@ -157,6 +174,59 @@ class StatsActivity : BaseActivity<ActivityStatsBinding>(),
 
 			else -> super.onOptionsItemSelected(item)
 		}
+	}
+
+	private fun bindStreakSummary(summary: StatsStreakSummary?) {
+		if (summary == null) return
+		viewBinding.textStreak.text = resources.getQuantityStringSafe(
+			R.plurals.stats_streak_days,
+			summary.currentStreakDays,
+			summary.currentStreakDays,
+		)
+		viewBinding.textLongestStreak.text = getString(
+			R.string.stats_longest_streak,
+			summary.longestStreakDays,
+		)
+		val goal = summary.dailyGoalMinutes
+		if (goal <= 0) {
+			viewBinding.textGoalStatus.text = getString(R.string.stats_daily_goal_off)
+			viewBinding.progressDailyGoal.isVisible = false
+		} else {
+			viewBinding.progressDailyGoal.isVisible = true
+			viewBinding.progressDailyGoal.setProgressCompat(summary.goalProgressPercent, true)
+			viewBinding.textGoalStatus.text = if (summary.isGoalMetToday) {
+				getString(R.string.stats_daily_goal_done, summary.todayMinutes, goal)
+			} else {
+				getString(
+					R.string.stats_daily_goal_progress,
+					summary.todayMinutes,
+					goal,
+					summary.goalProgressPercent,
+				)
+			}
+		}
+	}
+
+	private fun showDailyGoalDialog() {
+		val options = intArrayOf(0, 10, 15, 20, 30, 45, 60)
+		val labels = Array(options.size) { i ->
+			val mins = options[i]
+			if (mins == 0) {
+				getString(R.string.disabled)
+			} else {
+				getString(R.string.stats_goal_minutes_option, mins)
+			}
+		}
+		val current = viewModel.streakSummary.value?.dailyGoalMinutes ?: 15
+		val checkedIndex = options.indexOf(current).takeIf { it >= 0 } ?: 2
+		buildAlertDialog(this) {
+			setTitle(R.string.stats_daily_goal_title)
+			setSingleChoiceItems(labels, checkedIndex) { dialog, which ->
+				viewModel.setDailyGoalMinutes(options[which])
+				dialog.dismiss()
+			}
+			setNegativeButton(android.R.string.cancel, null)
+		}.show()
 	}
 
 	override fun onCurrentListChanged(previousList: MutableList<StatsRecord>, currentList: MutableList<StatsRecord>) {

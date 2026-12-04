@@ -5,11 +5,14 @@ import androidx.annotation.CheckResult
 import dagger.hilt.android.scopes.ViewModelScoped
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaAutoResolveCoordinator
 import org.koitharu.kotatsu.core.parser.MangaRepository
 import org.koitharu.kotatsu.details.data.MangaDetails
+import org.koitharu.kotatsu.parsers.exception.AuthRequiredException
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.parsers.model.MangaPage
+import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.reader.data.erase.HiddenImagesRepository
 import org.koitharu.kotatsu.reader.ui.pager.ReaderPage
 import javax.inject.Inject
@@ -66,6 +69,9 @@ class ChaptersLoader @Inject constructor(
 	private val chapters = LongSparseArray<MangaChapter>()
 	private val chapterPages = ChapterPages()
 	private val mutex = Mutex()
+
+	@Volatile
+	var fallbackPagesResolver: (suspend (MangaChapter) -> List<MangaPage>?)? = null
 
 	val size: Int
 		get() = chapters.size()
@@ -178,11 +184,29 @@ class ChaptersLoader @Inject constructor(
 	): List<ReaderPage> {
 		val chapter = checkNotNull(chapters[chapterId]) { "Requested chapter not found" }
 		val repo = mangaRepositoryFactory.create(chapter.source)
-		val pages = captchaAutoResolveCoordinator.runWithVerification(
-			source = chapter.source,
-			mayStartVerification = mayStartVerification,
+		var primaryError: Throwable? = null
+		val primaryPages = runCatchingCancellable {
+			captchaAutoResolveCoordinator.runWithVerification(
+				source = chapter.source,
+				mayStartVerification = mayStartVerification,
+			) {
+				repo.getPages(chapter)
+			}
+		}.onFailure { error ->
+			primaryError = error
+		}.getOrNull()
+
+		val pages = if (!primaryPages.isNullOrEmpty()) {
+			primaryPages
+		} else if (
+			primaryError !is AuthRequiredException &&
+			primaryError !is InteractiveActionRequiredException
 		) {
-			repo.getPages(chapter)
+			fallbackPagesResolver?.invoke(chapter)?.takeIf { it.isNotEmpty() }
+				?: primaryError?.let { throw it }
+				?: primaryPages.orEmpty()
+		} else {
+			throw primaryError
 		}
 		return pages.mapIndexed { index, page ->
 			ReaderPage(page, index, chapterId)

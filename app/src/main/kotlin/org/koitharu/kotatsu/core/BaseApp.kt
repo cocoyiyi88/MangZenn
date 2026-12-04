@@ -36,6 +36,7 @@ import org.koitharu.kotatsu.local.data.index.LocalMangaIndex
 import org.koitharu.kotatsu.local.domain.model.LocalManga
 import org.koitharu.kotatsu.parsers.util.suspendlazy.getOrNull
 import org.koitharu.kotatsu.settings.work.WorkScheduleManager
+import org.koitharu.kotatsu.sync.domain.AppOpenCloudSyncTrigger
 import org.koitharu.kotatsu.tracker.domain.AppOpenTrackerTrigger
 import java.security.Security
 import javax.inject.Inject
@@ -81,6 +82,9 @@ open class BaseApp : Application(), Configuration.Provider {
 	lateinit var appOpenTrackerTrigger: AppOpenTrackerTrigger
 
 	@Inject
+	lateinit var appOpenCloudSyncTrigger: AppOpenCloudSyncTrigger
+
+	@Inject
 	@LocalStorageChanges
 	lateinit var localStorageChanges: MutableSharedFlow<LocalManga?>
 
@@ -117,6 +121,7 @@ open class BaseApp : Application(), Configuration.Provider {
 		}
 		workScheduleManager.init()
 		appOpenTrackerTrigger.start(this)
+		appOpenCloudSyncTrigger.start(this)
 		dismissalConsent.start()
 	}
 

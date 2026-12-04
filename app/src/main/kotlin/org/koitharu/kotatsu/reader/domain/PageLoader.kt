@@ -41,6 +41,7 @@ import okhttp3.Request
 import okio.use
 import org.jetbrains.annotations.Blocking
 import org.koitharu.kotatsu.core.LocalizedAppContext
+import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaAutoResolveCoordinator
 import org.koitharu.kotatsu.core.image.BitmapDecoderCompat
 import org.koitharu.kotatsu.core.network.CommonHeaders
@@ -73,6 +74,7 @@ import org.koitharu.kotatsu.core.util.progress.ProgressDeferred
 import org.koitharu.kotatsu.download.ui.worker.DownloadSlowdownDispatcher
 import org.koitharu.kotatsu.local.data.LocalStorageCache
 import org.koitharu.kotatsu.local.data.PageCache
+import org.koitharu.kotatsu.parsers.exception.AuthRequiredException
 import org.koitharu.kotatsu.parsers.model.MangaPage
 import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.requireBody
@@ -121,6 +123,9 @@ class PageLoader @Inject constructor(
 
 	@Volatile
 	private var repository: MangaRepository? = null
+	private val repositories = HashMap<MangaSource, MangaRepository>(4)
+	@Volatile
+	var fallbackPageResolver: (suspend (MangaPage, Throwable) -> MangaPage?)? = null
 	private val prefetchQueue = LinkedList<MangaPage>()
 	private val counter = AtomicInteger(0)
 	private var prefetchQueueLimit = PREFETCH_LIMIT_DEFAULT // TODO adaptive
@@ -383,12 +388,9 @@ class PageLoader @Inject constructor(
 
 	@Synchronized
 	private fun getRepository(source: MangaSource): MangaRepository {
-		val result = repository
-		return if (result != null && result.source == source) {
-			result
-		} else {
-			mangaRepositoryFactory.create(source).also { repository = it }
-		}
+		return repositories.getOrPut(source) {
+			mangaRepositoryFactory.create(source)
+		}.also { repository = it }
 	}
 
 	private suspend fun loadPageImpl(
@@ -425,10 +427,27 @@ class PageLoader @Inject constructor(
 				loadPageAttempt(page, progress, isPrefetch, skipCache)
 			}
 		}
-		return if (page.source.isOniSaga()) {
-			oniSagaSemaphore.withPermit { load() }
-		} else {
-			slots.withSlot(page.id, load)
+		return try {
+			if (page.source.isOniSaga()) {
+				oniSagaSemaphore.withPermit { load() }
+			} else {
+				slots.withSlot(page.id, load)
+			}
+		} catch (e: CancellationException) {
+			throw e
+		} catch (e: Throwable) {
+			if (e is AuthRequiredException || e is InteractiveActionRequiredException) {
+				throw e
+			}
+			val fallbackPage = fallbackPageResolver?.invoke(page, e)
+				?.takeIf { it.id != page.id || it.source.name != page.source.name }
+				?: throw e
+			captchaAutoResolveCoordinator.runWithVerification(
+				source = fallbackPage.source,
+				mayStartVerification = !isPrefetch,
+			) {
+				loadPageAttempt(fallbackPage, progress, isPrefetch, skipCache = false)
+			}
 		}
 	}
 

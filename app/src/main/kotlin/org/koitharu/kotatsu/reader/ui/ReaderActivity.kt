@@ -19,6 +19,7 @@ import android.view.MotionEvent
 import android.view.PixelCopy
 import android.view.View
 import android.view.ViewGroup
+import android.view.ViewTreeObserver
 import android.view.WindowManager
 import androidx.annotation.MainThread
 import androidx.activity.OnBackPressedCallback
@@ -81,6 +82,7 @@ import org.koitharu.kotatsu.core.util.ext.toUriOrNull
 import org.koitharu.kotatsu.core.util.ext.zipWithPrevious
 import org.koitharu.kotatsu.databinding.ActivityReaderBinding
 import org.koitharu.kotatsu.details.ui.pager.pages.PagesSavedObserver
+import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.reader.data.TapGridSettings
 import org.koitharu.kotatsu.reader.domain.TapGridArea
@@ -235,6 +237,14 @@ class ReaderActivity :
         viewModel.onShowToast.observeEvent(this) { msgId ->
             Snackbar.make(viewBinding.container, msgId, Snackbar.LENGTH_SHORT)
                 .setAnchorView(viewBinding.toolbarDocked)
+                .show()
+        }
+        viewModel.onMirrorFallback.observeEvent(this) { mirrorSource ->
+            Snackbar.make(
+                viewBinding.container,
+                getString(R.string.mirror_fallback_switched, mirrorSource.getTitle(this)),
+                Snackbar.LENGTH_SHORT,
+            ).setAnchorView(viewBinding.toolbarDocked)
                 .show()
         }
         viewModel.readerSettingsProducer.observe(this) {
@@ -602,33 +612,35 @@ class ReaderActivity :
             return
         }
         isCapturingSnapshot = true
-        val overlays = listOfNotNull(
-            viewBinding.appbarTop,
-            viewBinding.toolbarDocked,
-            viewBinding.infoBar,
-            viewBinding.buttonTimer,
-            viewBinding.buttonSnapshot,
-            viewBinding.zoomControl,
-            viewBinding.timerControl,
-            viewBinding.toastView,
-        )
-        val savedVisibilities = overlays.map { view ->
-            val prev = view.visibility
-            if (prev == View.VISIBLE) {
-                view.visibility = View.INVISIBLE
+        val root = viewBinding.root
+        TransitionManager.endTransitions(root)
+        val savedVisibilities = ArrayList<Pair<View, Int>>(root.childCount)
+        for (i in 0 until root.childCount) {
+            val child = root.getChildAt(i)
+            if (child === container) {
+                continue
             }
-            view to prev
+            child.animate().cancel()
+            child.clearAnimation()
+            child.isPressed = false
+            child.jumpDrawablesToCurrentState()
+            if (child.visibility == View.VISIBLE) {
+                savedVisibilities.add(child to View.VISIBLE)
+                child.visibility = View.INVISIBLE
+            }
         }
         fun restoreOverlays() {
-            savedVisibilities.forEach { (view, prev) ->
+            for ((view, prev) in savedVisibilities) {
                 view.visibility = prev
             }
         }
-        container.postOnAnimation {
+        root.invalidate()
+        container.invalidate()
+        awaitNextCleanFrame(root) {
             if (isDestroyed || isFinishing || container.width <= 0 || container.height <= 0) {
                 restoreOverlays()
                 isCapturingSnapshot = false
-                return@postOnAnimation
+                return@awaitNextCleanFrame
             }
             val bitmap = Bitmap.createBitmap(container.width, container.height, Bitmap.Config.ARGB_8888)
             if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
@@ -665,6 +677,44 @@ class ReaderActivity :
                 restoreOverlays()
                 showSnapshotFlash()
                 saveCapturedBitmap(bitmap)
+            }
+        }
+    }
+
+    /**
+     * Waits until the next draw pass runs (with overlay siblings already invisible) and two extra
+     * animation frames have elapsed so RenderThread has committed the clean frame to the window
+     * surface before [PixelCopy] reads from it.
+     */
+    private fun awaitNextCleanFrame(root: View, action: () -> Unit) {
+        val vto = root.viewTreeObserver
+        if (!vto.isAlive) {
+            root.postDelayed(action, 48L)
+            return
+        }
+        var fired = false
+        val drawListener = object : ViewTreeObserver.OnDrawListener {
+            override fun onDraw() {
+                if (fired) return
+                fired = true
+                root.post {
+                    if (root.viewTreeObserver.isAlive) {
+                        root.viewTreeObserver.removeOnDrawListener(this)
+                    }
+                    awaitAnimationFrames(root, remaining = 2, action)
+                }
+            }
+        }
+        vto.addOnDrawListener(drawListener)
+        root.postInvalidateOnAnimation()
+    }
+
+    private fun awaitAnimationFrames(view: View, remaining: Int, action: () -> Unit) {
+        if (remaining <= 0) {
+            action()
+        } else {
+            view.postOnAnimation {
+                awaitAnimationFrames(view, remaining - 1, action)
             }
         }
     }
@@ -889,6 +939,9 @@ class ReaderActivity :
     }
 
     private fun updateSnapshotButton() {
+        if (isCapturingSnapshot) {
+            return
+        }
         val button = viewBinding.buttonSnapshot ?: return
         val isVisible = settings.isReaderSnapshotButtonEnabled
             && !viewBinding.appbarTop.isVisible
@@ -904,6 +957,9 @@ class ReaderActivity :
     }
 
     private fun updateScrollTimerButton() {
+        if (isCapturingSnapshot) {
+            return
+        }
         val button = viewBinding.buttonTimer ?: return
         val isButtonVisible = scrollTimer.isActive.value
             && settings.isReaderAutoscrollFabVisible

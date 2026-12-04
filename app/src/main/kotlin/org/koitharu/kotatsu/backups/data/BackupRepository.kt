@@ -44,6 +44,7 @@ import org.koitharu.kotatsu.reader.data.TapGridSettings
 import org.koitharu.kotatsu.discover.data.DiscoverDismissals
 import org.koitharu.kotatsu.reader.data.erase.HiddenImagesRepository
 import org.koitharu.kotatsu.sourcescore.data.CommunitySettings
+import org.koitharu.kotatsu.sync.domain.SyncMergeResolver
 import java.io.InputStream
 import java.io.OutputStream
 import java.util.zip.ZipEntry
@@ -272,6 +273,98 @@ class BackupRepository @Inject constructor(
         return result
     }
 
+    /**
+     * Timestamp-aware merge restore for background cloud sync (Google Drive / WebDAV).
+     * Never downgrades newer local reading progress, never resurrects newer local deletions,
+     * and preserves device-local preferences & cloud credentials.
+     */
+    suspend fun mergeBackupForSync(input: ZipInputStream): CompositeResult {
+        var entry = input.nextEntry
+        var result = CompositeResult.EMPTY
+        while (entry != null) {
+            when (BackupSection.of(entry)) {
+                BackupSection.CATEGORIES -> result += input.readJsonArray<CategoryBackup>(serializer()).restoreToDb {
+                    getFavouriteCategoriesDao().upsert(it.toEntity())
+                }
+
+                BackupSection.HISTORY -> result += input.readJsonArray<HistoryBackup>(serializer()).restoreToDb {
+                    val existing = getHistoryDao().findAny(it.mangaId)
+                    if (SyncMergeResolver.shouldApplyRemoteHistory(existing, it.updatedAt)) {
+                        upsertManga(it.manga)
+                        getHistoryDao().upsert(it.toEntity())
+                    }
+                }
+
+                BackupSection.FAVOURITES -> result += input.readJsonArray<FavouriteBackup>(serializer()).restoreToDb {
+                    val existing = getFavouritesDao().findAnyRaw(it.mangaId, it.categoryId)
+                    if (existing == null || (existing.deletedAt == 0L && it.createdAt >= existing.createdAt)) {
+                        upsertManga(it.manga)
+                        val entity = it.toEntity()
+                        getFavouritesDao().upsert(
+                            if (existing != null && existing.isPinned && !entity.isPinned) {
+                                entity.copy(isPinned = true)
+                            } else {
+                                entity
+                            },
+                        )
+                    } else if (existing.deletedAt in 1L until it.createdAt) {
+                        upsertManga(it.manga)
+                        getFavouritesDao().upsert(it.toEntity())
+                    }
+                }
+
+                BackupSection.BOOKMARKS -> result += input.readJsonArray<BookmarkBackup>(serializer()).restoreToDb {
+                    upsertManga(it.manga)
+                    getBookmarksDao().upsert(it.bookmarks.map { b -> b.toEntity() })
+                }
+
+                BackupSection.SOURCES -> result += input.readJsonArray<SourceBackup>(serializer()).restoreToDb {
+                    getSourcesDao().upsert(it.toEntity())
+                }
+
+                BackupSection.SCROBBLING -> result += input.readJsonArray<ScrobblingBackup>(serializer()).restoreToDb {
+                    getScrobblingDao().upsert(it.toEntity())
+                }
+
+                BackupSection.STATS -> result += input.readJsonArray<StatisticBackup>(serializer()).restoreToDb {
+                    val existing = getStatsDao().findOne(it.mangaId, it.startedAt)
+                    val merged = SyncMergeResolver.mergeStatsEntity(existing, it.toEntity())
+                    getStatsDao().upsert(merged)
+                }
+
+                BackupSection.SAVED_FILTERS -> result += input.readJsonArray<PersistableFilter>(serializer())
+                    .restoreWithoutTransaction {
+                        savedFiltersRepository.save(it)
+                    }
+
+                BackupSection.HIDDEN_IMAGES -> result += input.readJsonArray<HiddenImageBackup>(serializer())
+                    .restoreWithoutTransaction {
+                        hiddenImages?.restore(it.toEntity())
+                    }
+
+                BackupSection.DISMISSED -> result += input.readJsonArray<DismissedBackup>(serializer())
+                    .restoreWithoutTransaction {
+                        dismissals?.store?.restore(listOf(it.key to it.entry))
+                    }
+
+                BackupSection.IDENTITY -> result += input.readMap().let {
+                    if (communitySettings?.peekSecret().isNullOrEmpty()) {
+                        restoreIdentity(it)
+                    }
+                    CompositeResult.success()
+                }
+
+                BackupSection.INDEX,
+                BackupSection.SETTINGS,
+                BackupSection.SETTINGS_READER_GRID,
+                null -> Unit
+            }
+            input.closeEntry()
+            entry = input.nextEntry
+        }
+        return result
+    }
+
     private suspend fun <T> ZipOutputStream.writeJsonArray(
         section: BackupSection,
         data: Flow<T>,
@@ -361,6 +454,13 @@ class BackupRepository @Inject constructor(
         map.remove(AppSettings.KEY_PROXY_PASSWORD)
         map.remove(AppSettings.KEY_PROXY_LOGIN)
         map.remove(AppSettings.KEY_INCOGNITO_MODE)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_DRIVE_URI)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_WEBDAV_URL)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_WEBDAV_USER)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_WEBDAV_PASS)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_LAST_AT)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_LAST_STATUS)
+        map.remove(AppSettings.KEY_CLOUD_SYNC_LAST_AUTO_CHECK)
         return JSONObject(map).toString()
     }
 

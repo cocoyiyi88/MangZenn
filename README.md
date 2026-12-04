@@ -17,9 +17,12 @@
 
 ---
 
-## Features (v2.4.0)
+## Features (v2.5.0)
 
-- **1-Tap Reader Snapshot**: Capture the exact comic scene currently on screen (clean without reader bars or status UI) straight to Gallery (`Pictures/MangZenn`) with instant Share via floating reader button, toolbar control, or configurable Tap Action.
+- **Smart Reader Auto-Failover Mirror**: Automatically falls back to healthy alternative sources in your active preset or same language when a chapter or page image fails to load inside the reader, keeping your history anchored to a single entry.
+- **Cloud Auto-Sync (Google Drive & WebDAV)**: Automatically merges and syncs reading progress, favorites, categories, bookmarks, stats, filters, and hidden images via personal Google Drive files or WebDAV servers (Nextcloud, Synology NAS, Koofr) with timestamp-safe conflict resolution.
+- **Reading Streak, Daily Goal & MangZenn Recap**: Track consecutive reading streaks, configure daily reading targets, inspect favorite genres/hours/sources, and export a 1080x1350 shareable **MangZenn Recap** card.
+- **1-Tap Reader Snapshot**: Capture the clean comic viewport directly (without the floating button, toolbars, or status UI) straight to Gallery (`Pictures/MangZenn`) with instant Share via floating reader button, toolbar control, or Tap Grid action.
 - **Auto-Update Feed on App Open**: Automatically checks tracked favorites and history for new chapters whenever you open MangZenn (with a 30-minute cooldown and a toggle in **Settings &rarr; New chapters**).
 - **Yuri/GL &amp; Yaoi/BL Support**: Dedicated **Yuri**, **GL**, **Yaoi**, and **BL** genre filters in Explore with canonical cross-source tag alias matching (`Girls' Love`, `Shoujo Ai`, `Boys' Love`, `Shounen Ai`), built-in Indonesian **KomikBL** (`komikbl.com`) source, and pre-configured **Yuri / GL (ID &amp; EN)** &amp; **Yaoi / BL (ID &amp; EN)** Source Presets.
 - **Resilient Network &amp; Auto-Recovery**: Cloudflare DNS over HTTPS enabled out-of-the-box with automatic AdGuard/Google DoH fallback, plus direct-first image loading with automatic `wsrv.nl` proxy self-healing when a cover or page host is blocked.

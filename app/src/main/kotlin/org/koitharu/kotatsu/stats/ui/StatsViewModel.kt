@@ -7,6 +7,8 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.take
 import org.koitharu.kotatsu.R
+import org.koitharu.kotatsu.core.prefs.AppSettings
+import org.koitharu.kotatsu.core.prefs.observeAsFlow
 import org.koitharu.kotatsu.core.model.FavouriteCategory
 import org.koitharu.kotatsu.core.ui.BaseViewModel
 import org.koitharu.kotatsu.core.ui.util.ReversibleAction
@@ -15,12 +17,15 @@ import org.koitharu.kotatsu.core.util.ext.call
 import org.koitharu.kotatsu.favourites.domain.FavouritesRepository
 import org.koitharu.kotatsu.stats.data.StatsRepository
 import org.koitharu.kotatsu.stats.domain.StatsPeriod
+import org.koitharu.kotatsu.stats.domain.StatsRecapData
 import org.koitharu.kotatsu.stats.domain.StatsRecord
+import org.koitharu.kotatsu.stats.domain.StatsStreakSummary
 import javax.inject.Inject
 
 @HiltViewModel
 class StatsViewModel @Inject constructor(
 	private val repository: StatsRepository,
+	private val settings: AppSettings,
 	favouritesRepository: FavouritesRepository,
 ) : BaseViewModel() {
 
@@ -31,18 +36,27 @@ class StatsViewModel @Inject constructor(
 		.take(1)
 
 	val readingStats = MutableStateFlow<List<StatsRecord>>(emptyList())
+	val streakSummary = MutableStateFlow<StatsStreakSummary?>(null)
+	val recapData = MutableStateFlow<StatsRecapData?>(null)
 
 	init {
 		launchJob(Dispatchers.Default) {
-			combine<StatsPeriod, Set<Long>, Pair<StatsPeriod, Set<Long>>>(
+			combine(
 				period,
 				selectedCategories,
-				::Pair,
-			).collectLatest { p ->
-				readingStats.value = withLoading {
-					repository.getReadingStats(p.first, p.second)
+				settings.observeAsFlow(AppSettings.KEY_STATS_DAILY_GOAL_MINUTES) { statsDailyGoalMinutes },
+			) { p, cats, _ -> p to cats }
+				.collectLatest { (p, cats) ->
+					val (stats, streak, recap) = withLoading {
+						val s = repository.getReadingStats(p, cats)
+						val st = repository.getStreakSummary()
+						val rc = repository.getRecapData(p, cats)
+						Triple(s, st, rc)
+					}
+					readingStats.value = stats
+					streakSummary.value = streak
+					recapData.value = recap
 				}
-			}
 		}
 	}
 
@@ -56,10 +70,16 @@ class StatsViewModel @Inject constructor(
 		selectedCategories.value = snapshot
 	}
 
+	fun setDailyGoalMinutes(minutes: Int) {
+		settings.statsDailyGoalMinutes = minutes
+	}
+
 	fun clearStats() {
 		launchLoadingJob(Dispatchers.Default) {
 			repository.clearStats()
 			readingStats.value = emptyList()
+			streakSummary.value = repository.getStreakSummary()
+			recapData.value = repository.getRecapData(period.value, selectedCategories.value)
 			onActionDone.call(ReversibleAction(R.string.stats_cleared, null))
 		}
 	}

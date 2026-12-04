@@ -15,7 +15,7 @@
       theme_dark: "Gelap",
       theme_light: "Terang",
       hero_title: "Baca manga dan webtoon tanpa batas, langsung dari Android.",
-      hero_subtitle: "MangZenn v2.4.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Dilengkapi Snapshot 1 Ketuk ke Galeri, auto-update Feed saat aplikasi dibuka, pemulihan jaringan DoH otomatis, Erase Gesture, dukungan JPEG XL, serta preset Yuri/GL dan Yaoi/BL Indonesia maupun Inggris.",
+      hero_subtitle: "MangZenn v2.5.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Kini dilengkapi Auto-Failover Mirror pintar di reader, Cloud Auto-Sync Google Drive dan WebDAV, Reading Streak & MangZenn Recap, serta Snapshot 1 Ketuk ke Galeri yang bersih tanpa tombol overlay.",
       hero_try_demo: "Coba Simulator Aplikasi",
       hero_source: "Repositori GitHub",
       spec_version: "Versi Rilis",
@@ -123,7 +123,7 @@
       theme_dark: "Dark",
       theme_light: "Light",
       hero_title: "Read manga and webtoon without limits on Android.",
-      hero_subtitle: "MangZenn v2.4.0 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Built with 1-tap Gallery Snapshots, automatic Feed updates on app open, resilient DoH network recovery, Erase Gesture, JPEG XL support, and curated Indonesian and English Yuri/GL and Yaoi/BL presets.",
+      hero_subtitle: "MangZenn v2.5.0 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Now featuring Smart Reader Auto-Failover Mirrors, Google Drive and WebDAV Cloud Auto-Sync, Reading Streak & MangZenn Recap cards, and overlay-free 1-tap Gallery Snapshots.",
       hero_try_demo: "Try App Simulator",
       hero_source: "GitHub Repository",
       spec_version: "Latest Version",
@@ -229,7 +229,8 @@
         heading: "Pengalaman Baca Presisi di Semua Jenis Layar",
         summary: "Ganti mode Webtoon, RTL Manga, LTR, Vertikal, atau E-Ink secara instan dengan optimasi halaman ganda dan pembersihan iklan otomatis.",
         points: [
-          { t: "Snapshot 1 Ketuk ke Galeri", d: "Tangkap adegan komik yang sedang tampil bersih tanpa bar reader, langsung masuk ke Pictures/MangZenn plus tombol Bagikan instan." },
+          { t: "Snapshot 1 Ketuk ke Galeri", d: "Tangkap panel komik bersih tanpa bar maupun tombol melayang, langsung tersimpan di Pictures/MangZenn plus tombol Bagikan instan." },
+          { t: "Auto-Failover Mirror Pintar", d: "Jika chapter atau halaman komik gagal dimuat di sumber utama, reader otomatis beralih ke mirror cadangan tanpa memecah entri riwayat." },
           { t: "Erase Gesture & Hidden Images", d: "Gosok kiri-kanan di reader untuk menyembunyikan gambar banner berulang di seluruh chapter." },
           { t: "Dukungan Penuh JPEG XL (.jxl)", d: "Dekoding .jxl cepat pada reader, thumbnail sampul, unduhan chapter, dan arsip CBZ lokal." },
           { t: "Mode E-Ink & Layar Lipat", d: "Preset kontras khusus perangkat E-Ink serta pemisahan dua halaman cerdas untuk tablet/foldable." },
@@ -241,7 +242,8 @@
         heading: "Precision Reading Modes for Every Screen",
         summary: "Switch seamlessly between Webtoon, RTL Manga, LTR, Vertical, and E-Ink layouts with smart double-page detection and ad cleanup.",
         points: [
-          { t: "1-Tap Clean Snapshot", d: "Capture the exact comic scene on screen without reader bars straight to Pictures/MangZenn with an instant Share button." },
+          { t: "1-Tap Clean Snapshot", d: "Capture the exact comic scene cleanly without toolbars or floating buttons straight to Pictures/MangZenn with an instant Share button." },
+          { t: "Smart Auto-Failover Mirror", d: "Automatically switches to healthy backup sources when a chapter or image fails to load, keeping a single history entry." },
           { t: "Erase Gesture & Hidden Images", d: "Rub side-to-side over repeated promo banners to hide matching images across chapters and backups." },
           { t: "Native JPEG XL (.jxl)", d: "Full .jxl rendering inside the reader, covers, chapter downloads, and local CBZ archives." },
           { t: "E-Ink & Foldable Ready", d: "Dedicated E-Ink contrast tuning and automatic double-page split handling for wide screens." },
@@ -280,6 +282,7 @@
         summary: "Tidak perlu lagi menekan tombol Update manual setiap membuka MangZenn. Chapter baru terdeteksi otomatis dengan jeda cerdas.",
         points: [
           { t: "Auto-Update Saat Buka Aplikasi", d: "Cek chapter baru otomatis begitu MangZenn dibuka dengan cooldown 30 menit dan toggle di Settings." },
+          { t: "Reading Streak, Target Harian & Recap", d: "Pantau streak hari beruntun, target baca harian, genre favorit, serta bagikan kartu visual MangZenn Recap." },
           { t: "For You & Top 100 Explore", d: "Rekomendasi berdasarkan riwayat baca, daftar Top 100 harian/mingguan/bulanan, serta tombol Tidak Tertarik." },
           { t: "Sinkronisasi Multi-Tracker", d: "Hubungkan progres baca langsung dengan AniList, MyAnimeList, Shikimori, dan Kitsu." },
           { t: "Feed Geser & Kelola Favorit", d: "Usap item Feed untuk menghapus cepat, sematkan favorit penting ke atas, dan urutkan dengan mudah." },
@@ -288,9 +291,10 @@
       en: {
         badge: "FEED & TRACKING",
         heading: "Auto-Update on Launch & Multi-Tracker Sync",
-        summary: "Skip tapping manual refresh every time. MangZenn v2.3.0 checks tracked manga automatically when opened with a 30-minute cooldown.",
+        summary: "Skip tapping manual refresh every time. MangZenn automatically checks tracked manga on launch and tracks your reading streaks and daily goals.",
         points: [
           { t: "Auto-Check on App Open", d: "Checks tracked favorites and history quietly on foreground open with a 30-minute cooldown and Settings toggle." },
+          { t: "Reading Streak, Goal & Recap", d: "Track consecutive reading days, daily reading goals, top genres/sources, and share crisp MangZenn Recap cards." },
           { t: "For You & Top 100 Charts", d: "Personalized picks, Day/Week/Month Top 100 charts, and one-tap Not Interested filtering with Undo." },
           { t: "Tracker Sync Integrations", d: "Keep chapters and scores synced with AniList, MyAnimeList, Shikimori, and Kitsu accounts." },
           { t: "Fast Feed & Shelf Controls", d: "Swipe-to-remove Feed items, pin top favorites, search inside library shelves, and pick custom covers." },
@@ -306,6 +310,7 @@
           { t: "Cloudflare DoH + Multi-Fallback", d: "DNS over HTTPS aktif default dan otomatis berpindah ke AdGuard/Google DNS jika resolusi gagal." },
           { t: "Auto Image-Proxy Self-Healing", d: "Jika gambar cover atau halaman gagal dimuat langsung, sistem mencoba memuat ulang lewat proxy wsrv.nl." },
           { t: "Mode Incognito & Kunci Biometrik", d: "Baca diam-diam tanpa menyimpan riwayat lokal serta amankan aplikasi dengan PIN atau sidik jari." },
+          { t: "Cloud Auto-Sync (Drive & WebDAV)", d: "Sinkronisasi otomatis dua arah ke Google Drive pribadi atau server WebDAV tanpa kehilangan progres terbaru." },
           { t: "Backup Lokal & Telegram", d: "Ekspor dan pulihkan database favorit, pengaturan, dan daftar gambar tersembunyi kapan saja." },
         ],
       },
@@ -317,6 +322,7 @@
           { t: "Default DoH with Fallbacks", d: "Cloudflare DNS over HTTPS enabled out of the box with automatic AdGuard and Google DoH fallback." },
           { t: "Automatic Image-Proxy Recovery", d: "Direct-first image requests automatically fall back to wsrv.nl when a cover or page host is blocked." },
           { t: "Incognito & Biometric Lock", d: "Read privately without logging history and protect the app with PIN or fingerprint lock." },
+          { t: "Cloud Auto-Sync (Drive & WebDAV)", d: "Automatic timestamp-safe background sync with personal Google Drive files or WebDAV servers." },
           { t: "Local & Telegram Backups", d: "Export and restore favorites, reading progress, source presets, and hidden banner rules anytime." },
         ],
       },
@@ -757,7 +763,7 @@
     if (!rel) return;
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
-    const tag = rel.tag_name || rel.name || "v2.4.0";
+    const tag = rel.tag_name || rel.name || "v2.5.0";
 
     const titleEl = document.getElementById("release-title");
     const metaEl = document.getElementById("release-file-meta");
@@ -807,7 +813,7 @@
 
       loadedReleases = list;
       const latest = list[0];
-      const tag = latest.tag_name || latest.name || "v2.4.0";
+      const tag = latest.tag_name || latest.name || "v2.5.0";
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
       const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
 
