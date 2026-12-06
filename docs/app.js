@@ -15,7 +15,7 @@
       theme_dark: "Gelap",
       theme_light: "Terang",
       hero_title: "Baca manga dan webtoon tanpa batas, langsung dari Android.",
-      hero_subtitle: "MangZenn v2.5.0 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Kini dilengkapi Auto-Failover Mirror pintar di reader, Cloud Auto-Sync Google Drive dan WebDAV, Reading Streak & MangZenn Recap, serta Snapshot 1 Ketuk ke Galeri yang bersih tanpa tombol overlay.",
+      hero_subtitle: "MangZenn v2.5.1 adalah pembaca open-source berlisensi GPL-3.0 dengan lebih dari 900 sumber bawaan tanpa perlu ekstensi terpisah. Kini dilengkapi Auto-Failover Mirror pintar di reader (termasuk failover penuh saat detail sumber gagal), pembaruan parser ShiroDoujin, pencarian multisumber lebih bersih, Cloud Auto-Sync Google Drive & WebDAV, Reading Streak, dan Snapshot 1 Ketuk.",
       hero_try_demo: "Coba Simulator Aplikasi",
       hero_source: "Repositori GitHub",
       spec_version: "Versi Rilis",
@@ -123,7 +123,7 @@
       theme_dark: "Dark",
       theme_light: "Light",
       hero_title: "Read manga and webtoon without limits on Android.",
-      hero_subtitle: "MangZenn v2.5.0 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Now featuring Smart Reader Auto-Failover Mirrors, Google Drive and WebDAV Cloud Auto-Sync, Reading Streak & MangZenn Recap cards, and overlay-free 1-tap Gallery Snapshots.",
+      hero_subtitle: "MangZenn v2.5.1 is an open-source GPL-3.0 manga and webtoon reader with 900+ built-in sources and zero external extensions required. Now featuring Smart Reader Auto-Failover Mirrors (including full details-level failover), updated ShiroDoujin parser support, cleaner multi-source search results, Google Drive & WebDAV Cloud Auto-Sync, Reading Streak, and 1-tap Snapshots.",
       hero_try_demo: "Try App Simulator",
       hero_source: "GitHub Repository",
       spec_version: "Latest Version",
@@ -763,7 +763,7 @@
     if (!rel) return;
     const assets = Array.isArray(rel.assets) ? rel.assets : [];
     const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
-    const tag = rel.tag_name || rel.name || "v2.5.0";
+    const tag = rel.tag_name || rel.name || "v2.5.1";
 
     const titleEl = document.getElementById("release-title");
     const metaEl = document.getElementById("release-file-meta");
@@ -813,7 +813,7 @@
 
       loadedReleases = list;
       const latest = list[0];
-      const tag = latest.tag_name || latest.name || "v2.5.0";
+      const tag = latest.tag_name || latest.name || "v2.5.1";
       const assets = Array.isArray(latest.assets) ? latest.assets : [];
       const apk = assets.find((a) => typeof a.name === "string" && a.name.toLowerCase().endsWith(".apk"));
 

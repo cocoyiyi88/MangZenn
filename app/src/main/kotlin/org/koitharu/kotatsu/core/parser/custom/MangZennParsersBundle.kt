@@ -46,13 +46,14 @@ class MangZennParsersBundle(
 	}
 
 	override fun newParser(source: ParserMangaSource, context: MangaLoaderContext): MangaParser {
+		when (source.name) {
+			KOMIKBL.name -> return KomikBLParser(context, source)
+			SHIRO_DOUJIN_NAME, "SHIRODOUJIN" -> return ShiroDoujinParser(context, source)
+		}
 		if (delegate.findSource(source.name) != null) {
 			return delegate.newParser(source, context)
 		}
-		return when (source.name) {
-			KOMIKBL.name -> KomikBLParser(context, source)
-			else -> throw IllegalArgumentException("Unknown custom parser source: ${source.name}")
-		}
+		throw IllegalArgumentException("Unknown custom parser source: ${source.name}")
 	}
 
 	override suspend fun resolveLink(context: MangaLoaderContext, link: HttpUrl): Manga? {
@@ -60,10 +61,24 @@ class MangZennParsersBundle(
 		if (host == "komikbl.com" || host.endsWith(".komikbl.com")) {
 			KomikBLParser(context, KOMIKBL).resolveLink(link)?.let { return it }
 		}
+		if (host == "shirodoujin.com" || host.endsWith(".shirodoujin.com")) {
+			val shiroSource = findSource(SHIRO_DOUJIN_NAME) ?: SHIRO_DOUJIN_FALLBACK
+			ShiroDoujinParser(context, shiroSource).resolveLink(link)?.let { return it }
+		}
 		return delegate.resolveLink(context, link)
 	}
 
 	companion object {
+
+		const val SHIRO_DOUJIN_NAME = "SHIRO_DOUJIN"
+
+		val SHIRO_DOUJIN_FALLBACK: ParserMangaSource = MangZennParserSource(
+			name = SHIRO_DOUJIN_NAME,
+			title = "ShiroDoujin",
+			locale = "id",
+			contentType = ContentType.DOUJINSHI,
+			isBroken = false,
+		)
 
 		val KOMIKBL: ParserMangaSource = MangZennParserSource(
 			name = "KOMIKBL",

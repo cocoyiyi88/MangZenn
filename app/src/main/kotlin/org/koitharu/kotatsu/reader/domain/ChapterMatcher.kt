@@ -12,12 +12,28 @@ import kotlin.math.abs
 object ChapterMatcher {
 
 	private val BRACKET_SUFFIX_REGEX = Regex("""\s*[\[(][^\]\)]*[\])]\s*""")
+	private val TRAILING_EDITION_REGEX = Regex(
+		"""(?:\s+[-–:|/]\s*|\s+)(?:bahasa\s+indonesia|sub\s+indo(?:nesia)?|terjemahan\s+indonesia|indo(?:nesia)?|english\s+version|official\s+english|uncensored|full\s+color)+\s*$""",
+		RegexOption.IGNORE_CASE,
+	)
+	private val MULTI_SPACE_REGEX = Regex("""\s+""")
 	private val NON_ALNUM_REGEX = Regex("""[^\p{L}\p{N}]+""")
 	private val EXPLICIT_CHAPTER_REGEX = Regex(
 		"""(?:chapter|chap|ch|episode|ep|bab|bagian)\.?\s*#?\s*(\d+(?:[.,]\d+)?)""",
 		RegexOption.IGNORE_CASE,
 	)
 	private val FALLBACK_NUMBER_REGEX = Regex("""(\d+(?:[.,]\d+)?)""")
+
+	fun stripEditionSuffixes(raw: String?): String {
+		if (raw.isNullOrBlank()) return ""
+		var current = raw.replace(BRACKET_SUFFIX_REGEX, " ").replace(MULTI_SPACE_REGEX, " ").trim()
+		while (current.isNotEmpty()) {
+			val stripped = TRAILING_EDITION_REGEX.replace(current, "").trim()
+			if (stripped.isEmpty() || stripped == current) break
+			current = stripped
+		}
+		return current
+	}
 
 	fun normalizeTitle(raw: String?): String {
 		if (raw.isNullOrBlank()) return ""
@@ -28,18 +44,53 @@ object ChapterMatcher {
 			.trim()
 	}
 
+	fun canonicalTitleVariants(raw: String?): Set<String> {
+		if (raw.isNullOrBlank()) return emptySet()
+		return buildSet {
+			normalizeTitle(raw).takeIf { it.isNotEmpty() }?.let(::add)
+			normalizeTitle(stripEditionSuffixes(raw)).takeIf { it.isNotEmpty() }?.let(::add)
+		}
+	}
+
+	fun buildSearchQueries(manga: Manga): List<String> {
+		val seen = HashSet<String>()
+		val queries = ArrayList<String>(4)
+		fun addUnique(candidate: String?) {
+			val cleaned = candidate?.trim()?.replace(MULTI_SPACE_REGEX, " ").orEmpty()
+			if (cleaned.length >= 2 && seen.add(cleaned.lowercase(Locale.ROOT))) {
+				queries += cleaned
+			}
+		}
+		val strippedMain = stripEditionSuffixes(manga.title)
+		if (strippedMain.length >= 3) {
+			addUnique(strippedMain)
+		}
+		addUnique(manga.title)
+		val firstAlt = manga.altTitles.firstOrNull {
+			it.isNotBlank() && !it.equals(manga.title, ignoreCase = true)
+		}
+		if (firstAlt != null) {
+			val strippedAlt = stripEditionSuffixes(firstAlt)
+			if (strippedAlt.length >= 3) {
+				addUnique(strippedAlt)
+			}
+			addUnique(firstAlt)
+		}
+		return queries
+	}
+
 	fun isLikelySameManga(seed: Manga, candidate: Manga): Boolean {
 		val seedNames = buildSet {
-			normalizeTitle(seed.title).takeIf { it.isNotEmpty() }?.let(::add)
+			addAll(canonicalTitleVariants(seed.title))
 			seed.altTitles.forEach { alt ->
-				normalizeTitle(alt).takeIf { it.isNotEmpty() }?.let(::add)
+				addAll(canonicalTitleVariants(alt))
 			}
 		}
 		if (seedNames.isEmpty()) return false
 		val candidateNames = buildSet {
-			normalizeTitle(candidate.title).takeIf { it.isNotEmpty() }?.let(::add)
+			addAll(canonicalTitleVariants(candidate.title))
 			candidate.altTitles.forEach { alt ->
-				normalizeTitle(alt).takeIf { it.isNotEmpty() }?.let(::add)
+				addAll(canonicalTitleVariants(alt))
 			}
 		}
 		if (candidateNames.isEmpty()) return false

@@ -62,6 +62,22 @@ class ChapterMatcherTest {
 		assertFalse(ChapterMatcher.isLikelySameManga(seed, unrelated))
 	}
 
+	@Test
+	fun stripsIndonesiaEditionSuffixesAndBuildsCleanQueries() {
+		val suffixed = manga(
+			"New Town Massage Bahasa Indonesia",
+			setOf("신도시 마사지", "New Town Massage Sub Indo"),
+		)
+		val mirror = manga("New Town Massage", emptySet())
+
+		assertEquals("New Town Massage", ChapterMatcher.stripEditionSuffixes(suffixed.title))
+		assertTrue(ChapterMatcher.isLikelySameManga(suffixed, mirror))
+
+		val queries = ChapterMatcher.buildSearchQueries(suffixed)
+		assertEquals("New Town Massage", queries.first())
+		assertTrue(queries.contains("New Town Massage Bahasa Indonesia"))
+	}
+
 	private fun chapter(
 		id: Long,
 		number: Float,

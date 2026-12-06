@@ -40,6 +40,7 @@ import org.koitharu.kotatsu.list.ui.model.EmptyState
 import org.koitharu.kotatsu.list.ui.model.ListModel
 import org.koitharu.kotatsu.list.ui.model.LoadingFooter
 import org.koitharu.kotatsu.list.ui.model.LoadingState
+import org.koitharu.kotatsu.parsers.exception.NotFoundException
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.ParserMangaSource
 import org.koitharu.kotatsu.parsers.model.MangaSource
@@ -221,7 +222,8 @@ class SearchViewModel @Inject constructor(
 		},
 		onFailure = { error ->
 			error.printStackTraceDebug()
-			if (source is ParserMangaSource && source.isBroken) {
+			val isNotFound = error is NotFoundException || error.cause is NotFoundException
+			if ((source is ParserMangaSource && source.isBroken) || isNotFound) {
 				null
 			} else {
 				SearchResultsListModel(
@@ -379,7 +381,8 @@ class SearchViewModel @Inject constructor(
 	 * The sort is stable, so anything without a rank (the ranker was unavailable) keeps arrival order.
 	 */
 	private fun List<SearchResultsListModel>.sortedForDisplay(): List<SearchResultsListModel> = sortedWith(
-		compareBy<SearchResultsListModel> { displayRanks[it.source.name]?.batch ?: -1 }
+		compareBy<SearchResultsListModel> { it.list.isEmpty() }
+			.thenBy { displayRanks[it.source.name]?.batch ?: -1 }
 			.thenByDescending { displayRanks[it.source.name]?.isHot == true }
 			.thenByDescending { displayRanks[it.source.name]?.composite ?: 0.0 },
 	)

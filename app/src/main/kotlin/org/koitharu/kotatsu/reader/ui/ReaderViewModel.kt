@@ -36,9 +36,11 @@ import org.koitharu.kotatsu.core.model.MangaHistory
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
 import org.koitharu.kotatsu.bookmarks.domain.BookmarksRepository
 import org.koitharu.kotatsu.core.exceptions.EmptyMangaException
+import org.koitharu.kotatsu.core.exceptions.InteractiveActionRequiredException
 import org.koitharu.kotatsu.core.exceptions.CloudFlareProtectedException
 import org.koitharu.kotatsu.core.exceptions.resolve.CaptchaAutoResolveCoordinator
 import org.koitharu.kotatsu.core.model.getPreferredBranch
+import org.koitharu.kotatsu.core.model.isLocal
 import org.koitharu.kotatsu.core.nav.MangaIntent
 import org.koitharu.kotatsu.core.nav.ReaderIntent
 import org.koitharu.kotatsu.core.os.AppShortcutManager
@@ -67,6 +69,7 @@ import org.koitharu.kotatsu.list.domain.ReadingProgress.Companion.PROGRESS_NONE
 import org.koitharu.kotatsu.local.data.LocalStorageChanges
 import org.koitharu.kotatsu.local.domain.DeleteLocalMangaUseCase
 import org.koitharu.kotatsu.local.domain.model.LocalManga
+import org.koitharu.kotatsu.parsers.exception.AuthRequiredException
 import org.koitharu.kotatsu.parsers.model.ContentRating
 import org.koitharu.kotatsu.parsers.model.Manga
 import org.koitharu.kotatsu.parsers.model.MangaChapter
@@ -75,6 +78,7 @@ import org.koitharu.kotatsu.parsers.model.MangaSource
 import org.koitharu.kotatsu.parsers.util.ifNullOrEmpty
 import org.koitharu.kotatsu.parsers.util.runCatchingCancellable
 import org.koitharu.kotatsu.parsers.util.sizeOrZero
+import org.koitharu.kotatsu.reader.domain.ChapterMatcher
 import org.koitharu.kotatsu.reader.domain.ChaptersLoader
 import org.koitharu.kotatsu.reader.domain.DetectReaderModeUseCase
 import org.koitharu.kotatsu.reader.domain.PageLoader
@@ -564,7 +568,7 @@ class ReaderViewModel @Inject constructor(
             } catch (e: Exception) {
                 exception = e.mergeWith(exception)
             }
-            if (readingState.value == null) {
+            if (readingState.value == null && !tryRecoverWithMirrorDetails(loadedDetails, exception)) {
                 val loadedManga = loadedDetails // for smart cast
                 if (loadedManga != null) {
                     mangaDetails.value = loadedManga.filterChapters(selectedBranch.value)
@@ -703,6 +707,90 @@ class ReaderViewModel @Inject constructor(
         }
     }
 
+    private suspend fun tryRecoverWithMirrorDetails(
+        loadedDetails: MangaDetails?,
+        primaryException: Exception?,
+    ): Boolean {
+        if (!settings.isReaderAutoFailoverEnabled ||
+            primaryException is AuthRequiredException ||
+            primaryException is InteractiveActionRequiredException ||
+            loadedDetails?.isRestricted == true
+        ) {
+            return false
+        }
+        val seedManga = loadedDetails?.toManga()
+            ?: intent.manga
+            ?: dataRepository.findMangaById(intent.mangaId, withChapters = true)
+            ?: return false
+        if (seedManga.isLocal) {
+            return false
+        }
+        val requestedState: ReaderState? = savedStateHandle[ReaderIntent.EXTRA_STATE]
+        val history = historyRepository.getOne(seedManga)
+        val hintChapterId = requestedState?.chapterId ?: history?.chapterId
+        val targetChapterHint = hintChapterId?.let { chId ->
+            seedManga.chapters?.firstOrNull { it.id == chId }
+                ?: dataRepository.findCachedChapter(seedManga.id, chId)
+        }
+        val resolved = mirrorResolver.resolveMangaDetailsFallback(seedManga, targetChapterHint)
+            ?: return false
+        val synthesizedManga = seedManga.copy(
+            chapters = resolved.mirrorManga.chapters,
+            description = seedManga.description ?: resolved.mirrorManga.description,
+            coverUrl = seedManga.coverUrl ?: resolved.mirrorManga.coverUrl,
+        )
+        val fallbackDetails = MangaDetails(
+            manga = synthesizedManga,
+            localManga = null,
+            override = dataRepository.getOverride(seedManga.id),
+            description = synthesizedManga.description,
+            isLoaded = true,
+        )
+        return runCatchingCancellable {
+            mangaDetails.value = fallbackDetails
+            chaptersLoader.init(fallbackDetails)
+            val fallbackChapters = synthesizedManga.chapters.orEmpty()
+            val matchedHintChapter = targetChapterHint?.let {
+                ChapterMatcher.findMatchingChapter(it, fallbackChapters)
+            }
+            val preferredBranch = savedStateHandle.get<String>(ReaderIntent.EXTRA_BRANCH)
+                ?: synthesizedManga.getPreferredBranch(null)
+            val newState = when {
+                matchedHintChapter != null -> ReaderState(
+                    chapterId = matchedHintChapter.id,
+                    page = requestedState?.page ?: history?.page ?: 0,
+                    scroll = requestedState?.scroll ?: history?.scroll ?: 0,
+                )
+                else -> ReaderState(synthesizedManga, preferredBranch)
+            }
+            readingState.value = newState
+            val mode = runCatchingCancellable {
+                detectReaderModeUseCase(synthesizedManga, newState)
+            }.getOrDefault(settings.defaultReaderMode)
+            val branch = chaptersLoader.peekChapter(newState.chapterId)?.branch
+            selectedBranch.value = branch
+            readerMode.value = mode
+            if (!chaptersLoader.loadSingleChapter(newState.chapterId)) {
+                readingState.value = null
+                return@runCatchingCancellable false
+            }
+            mangaDetails.value = fallbackDetails.filterChapters(selectedBranch.value)
+            notifyStateChanged()
+            publishPages(readingState.value)
+            if (resolved.isFirstSwitchToSource) {
+                onMirrorFallback.call(resolved.mirrorSource)
+            }
+            if (!isIncognitoMode.firstNotNull()) {
+                readingState.value?.let {
+                    historyUpdateUseCase(synthesizedManga, it, computePercent(it.chapterId, it.page))
+                }
+            }
+            true
+        }.onFailure {
+            readingState.value = null
+        }.getOrDefault(false)
+    }
+
     private suspend fun getStateFromIntent(manga: Manga): ReaderState? {
         // check if we have at least some chapters loaded
         if (manga.chapters.isNullOrEmpty()) {
@@ -711,11 +799,12 @@ class ReaderViewModel @Inject constructor(
         // specific state is requested
         val requestedState: ReaderState? = savedStateHandle[ReaderIntent.EXTRA_STATE]
         if (requestedState != null) {
-            return if (manga.findChapterById(requestedState.chapterId) != null) {
-                requestedState
-            } else {
-                null
+            if (manga.findChapterById(requestedState.chapterId) != null) {
+                return requestedState
             }
+            val matchedChapter = dataRepository.findCachedChapter(manga.id, requestedState.chapterId)
+                ?.let { cached -> ChapterMatcher.findMatchingChapter(cached, manga.chapters.orEmpty()) }
+            return matchedChapter?.let { requestedState.copy(chapterId = it.id) }
         }
 
         val requestedBranch: String? = savedStateHandle[ReaderIntent.EXTRA_BRANCH]

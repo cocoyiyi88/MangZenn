@@ -43,6 +43,12 @@ class ReaderMirrorResolver @Inject constructor(
 		val isFirstSwitchToSource: Boolean,
 	)
 
+	data class MirrorDetailsResolution(
+		val mirrorManga: Manga,
+		val mirrorSource: MangaSource,
+		val isFirstSwitchToSource: Boolean,
+	)
+
 	private val mutex = Mutex()
 	private var cachedMirrorDetails: Manga? = null
 	private val cachedChapterPages = HashMap<Long, Pair<MangaSource, List<MangaPage>>>()
@@ -111,45 +117,128 @@ class ReaderMirrorResolver @Inject constructor(
 		)
 	}
 
-	private suspend fun searchAndResolveMirror(
+	suspend fun resolveMangaDetailsFallback(
 		primaryManga: Manga,
-		chapter: MangaChapter,
+		targetChapterHint: MangaChapter?,
+	): MirrorDetailsResolution? {
+		if (!settings.isReaderAutoFailoverEnabled || !networkState.value || primaryManga.isLocal) {
+			return null
+		}
+		return mutex.withLock {
+			val cached = cachedMirrorDetails
+			if (cached != null && !cached.chapters.isNullOrEmpty()) {
+				val probeChapter = selectProbeChapter(cached.chapters.orEmpty(), targetChapterHint)
+				if (probeChapter != null && tryLoadFromMirrorManga(cached, probeChapter) != null) {
+					return@withLock MirrorDetailsResolution(
+						mirrorManga = cached,
+						mirrorSource = cached.source,
+						isFirstSwitchToSource = notifiedSources.add(cached.source.name),
+					)
+				}
+			}
+			withTimeoutOrNull(MIRROR_SEARCH_TIMEOUT_MS) {
+				searchMirrorDetails(primaryManga, targetChapterHint)
+			}
+		}
+	}
+
+	private suspend fun discoverCandidateSources(
+		primarySource: MangaSource,
 		excludeSource: MangaSource?,
-	): MirrorResolution? {
+	): List<MangaSource> {
 		val scope = alternativesUseCase.getSourceScopeOptions(
-			ref = primaryManga.source,
+			ref = primarySource,
 			sameLanguageOnly = true,
 		).defaultScope
 		val primaryCandidates = alternativesUseCase.getCandidateSources(
-			ref = primaryManga.source,
+			ref = primarySource,
 			sourceScope = scope,
 			sameLanguageOnly = true,
 		)
 		val extraEnabled = if (scope is AlternativeSourceScope.Preset) {
 			alternativesUseCase.getCandidateSources(
-				ref = primaryManga.source,
+				ref = primarySource,
 				sourceScope = AlternativeSourceScope.Enabled,
 				sameLanguageOnly = true,
 			)
 		} else {
 			emptyList()
 		}
-		val candidates = (primaryCandidates + extraEnabled)
+		return (primaryCandidates + extraEnabled)
 			.distinctBy(MangaSource::name)
 			.filter {
-				it.name != primaryManga.source.name &&
+				it.name != primarySource.name &&
 					it.name != excludeSource?.name &&
 					it.name !in failedSources
 			}
 			.take(MAX_CANDIDATE_SOURCES)
+	}
 
+	private suspend fun searchMirrorDetails(
+		primaryManga: Manga,
+		targetChapterHint: MangaChapter?,
+	): MirrorDetailsResolution? {
+		val candidates = discoverCandidateSources(primaryManga.source, excludeSource = null)
+		if (candidates.isEmpty()) return null
+		val queries = ChapterMatcher.buildSearchQueries(primaryManga)
+		if (queries.isEmpty()) return null
+
+		for (source in candidates) {
+			var foundInSource = false
+			for (query in queries) {
+				val match = runCatchingCancellable {
+					alternativesUseCase.searchSource(
+						manga = primaryManga,
+						source = source,
+						query = query,
+						loadDetails = false,
+					).firstOrNull { candidate ->
+						ChapterMatcher.isLikelySameManga(primaryManga, candidate)
+					}
+				}.getOrNull() ?: continue
+
+				val details = runCatchingCancellable {
+					mangaRepositoryFactory.create(source).getDetails(match)
+				}.getOrNull()?.takeIf { !it.chapters.isNullOrEmpty() } ?: continue
+
+				val probeChapter = selectProbeChapter(details.chapters.orEmpty(), targetChapterHint)
+					?: continue
+				val pages = tryLoadFromMirrorManga(details, probeChapter) ?: continue
+				cachedMirrorDetails = details
+				cachedChapterPages[probeChapter.id] = source to pages
+				foundInSource = true
+				return MirrorDetailsResolution(
+					mirrorManga = details,
+					mirrorSource = source,
+					isFirstSwitchToSource = notifiedSources.add(source.name),
+				)
+			}
+			if (!foundInSource) {
+				failedSources.add(source.name)
+			}
+		}
+		return null
+	}
+
+	private fun selectProbeChapter(
+		candidateChapters: List<MangaChapter>,
+		targetChapterHint: MangaChapter?,
+	): MangaChapter? {
+		if (candidateChapters.isEmpty()) return null
+		if (targetChapterHint == null) return candidateChapters.first()
+		return ChapterMatcher.findMatchingChapter(targetChapterHint, candidateChapters)
+	}
+
+	private suspend fun searchAndResolveMirror(
+		primaryManga: Manga,
+		chapter: MangaChapter,
+		excludeSource: MangaSource?,
+	): MirrorResolution? {
+		val candidates = discoverCandidateSources(primaryManga.source, excludeSource)
 		if (candidates.isEmpty()) return null
 
-		val queries = buildList {
-			add(primaryManga.title)
-			primaryManga.altTitles.firstOrNull { it.isNotBlank() && !it.equals(primaryManga.title, ignoreCase = true) }
-				?.let(::add)
-		}
+		val queries = ChapterMatcher.buildSearchQueries(primaryManga)
+		if (queries.isEmpty()) return null
 
 		for (source in candidates) {
 			var foundInSource = false

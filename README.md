@@ -17,9 +17,10 @@
 
 ---
 
-## Features (v2.5.0)
+## Features (v2.5.1)
 
-- **Smart Reader Auto-Failover Mirror**: Automatically falls back to healthy alternative sources in your active preset or same language when a chapter or page image fails to load inside the reader, keeping your history anchored to a single entry.
+- **Smart Reader Auto-Failover Mirror**: Automatically falls back to healthy alternative sources in your active preset or same language when chapter details, chapter lists, or page images fail to load inside the reader (including automatic suffix matching for localized titles), keeping your history anchored to a single entry.
+- **Updated Indonesian Catalog Compatibility**: Includes updated built-in parsers for **ShiroDoujin** (`shirodoujin.com`) and **KomikBL** (`komikbl.com`), cleaner Multi-Source Search sorting that keeps valid results above failing sources and suppresses empty `NotFound` noise.
 - **Cloud Auto-Sync (Google Drive & WebDAV)**: Automatically merges and syncs reading progress, favorites, categories, bookmarks, stats, filters, and hidden images via personal Google Drive files or WebDAV servers (Nextcloud, Synology NAS, Koofr) with timestamp-safe conflict resolution.
 - **Reading Streak, Daily Goal & MangZenn Recap**: Track consecutive reading streaks, configure daily reading targets, inspect favorite genres/hours/sources, and export a 1080x1350 shareable **MangZenn Recap** card.
 - **1-Tap Reader Snapshot**: Capture the clean comic viewport directly (without the floating button, toolbars, or status UI) straight to Gallery (`Pictures/MangZenn`) with instant Share via floating reader button, toolbar control, or Tap Grid action.
