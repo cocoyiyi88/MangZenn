@@ -1,6 +1,10 @@
 package org.koitharu.kotatsu.main.ui
 
 import android.Manifest
+import android.animation.Animator
+import android.animation.AnimatorSet
+import android.animation.ObjectAnimator
+import android.animation.ValueAnimator
 import android.app.BackgroundServiceStartNotAllowedException
 import android.app.ServiceStartNotAllowedException
 import android.content.Intent
@@ -10,7 +14,9 @@ import android.os.Bundle
 import android.view.View
 import android.view.ViewGroup.MarginLayoutParams
 import androidx.activity.viewModels
+import androidx.annotation.RequiresApi
 import androidx.appcompat.view.ActionMode
+import androidx.core.animation.doOnEnd
 import androidx.core.app.ActivityCompat
 import androidx.core.content.ContextCompat
 import androidx.core.graphics.Insets
@@ -25,6 +31,7 @@ import androidx.core.view.marginBottom
 import androidx.core.view.updateLayoutParams
 import androidx.core.view.updatePadding
 import androidx.fragment.app.Fragment
+import androidx.interpolator.view.animation.FastOutSlowInInterpolator
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.LifecycleOwner
 import androidx.lifecycle.lifecycleScope
@@ -144,6 +151,9 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 
 	override fun onCreate(savedInstanceState: Bundle?) {
 		super.onCreate(savedInstanceState)
+		if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.S) {
+			installSplashExitTransition()
+		}
 		setContentView(ActivityMainBinding.inflate(layoutInflater))
 		setSupportActionBar(viewBinding.searchBar)
 		// What the floating bar covers reaches the lists as part of the bottom inset. See updateContainerBottomMargin
@@ -604,5 +614,45 @@ class MainActivity : BaseActivity<ActivityMainBinding>(), AppBarOwner, BottomNav
 		}
 		addTransitionListener(listener)
 		awaitClose { removeTransitionListener(listener) }
+	}
+
+	@RequiresApi(Build.VERSION_CODES.S)
+	private fun installSplashExitTransition() {
+		splashScreen.setOnExitAnimationListener { splashScreenView ->
+			if (!ValueAnimator.areAnimatorsEnabled()) {
+				splashScreenView.remove()
+				return@setOnExitAnimationListener
+			}
+			val start = splashScreenView.iconAnimationStart
+			val duration = splashScreenView.iconAnimationDuration
+			val remainingMs = if (start != null && duration != null) {
+				(start.toEpochMilli() + duration.toMillis() - System.currentTimeMillis())
+					.coerceIn(0L, 420L)
+			} else {
+				0L
+			}
+			val animators = ArrayList<Animator>(4)
+			animators += ObjectAnimator.ofFloat(splashScreenView, View.ALPHA, 1f, 0f).apply {
+				this.duration = 280L
+			}
+			splashScreenView.iconView?.let { icon ->
+				animators += ObjectAnimator.ofFloat(icon, View.SCALE_X, 1f, 1.36f).apply {
+					this.duration = 280L
+				}
+				animators += ObjectAnimator.ofFloat(icon, View.SCALE_Y, 1f, 1.36f).apply {
+					this.duration = 280L
+				}
+				animators += ObjectAnimator.ofFloat(icon, View.ALPHA, 1f, 0f).apply {
+					this.duration = 220L
+				}
+			}
+			AnimatorSet().apply {
+				startDelay = remainingMs
+				interpolator = FastOutSlowInInterpolator()
+				playTogether(animators)
+				doOnEnd { splashScreenView.remove() }
+				start()
+			}
+		}
 	}
 }

@@ -17,7 +17,9 @@
 
 ---
 
-## Features (v2.5.1)
+## Features (v2.5.2)
+
+- **Animated MangZenn Launch Transition**: Custom kinetic **MZ** crimson monogram splash animation paired with a zoom-through launch transition into the main library.
 
 - **Smart Reader Auto-Failover Mirror**: Automatically falls back to healthy alternative sources in your active preset or same language when chapter details, chapter lists, or page images fail to load inside the reader (including automatic suffix matching for localized titles), keeping your history anchored to a single entry.
 - **Updated Indonesian Catalog Compatibility**: Includes updated built-in parsers for **ShiroDoujin** (`shirodoujin.com`) and **KomikBL** (`komikbl.com`), cleaner Multi-Source Search sorting that keeps valid results above failing sources and suppresses empty `NotFound` noise.

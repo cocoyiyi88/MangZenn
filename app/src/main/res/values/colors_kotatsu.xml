@@ -32,4 +32,5 @@
 	<color name="kotatsu_inverseOnSurface">#F9EFF1</color>
 	<color name="kotatsu_background">#FFFBFC</color>
 	<color name="kotatsu_outline">#837376</color>
+	<color name="splash_ambient_ring">#2EBE123C</color>
 </resources>

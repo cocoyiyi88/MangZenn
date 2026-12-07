@@ -1,0 +1,102 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+	xmlns:aapt="http://schemas.android.com/aapt"
+	android:name="splash"
+	android:width="320dp"
+	android:height="320dp"
+	android:viewportWidth="320"
+	android:viewportHeight="320">
+	<group
+		android:name="medallion_group"
+		android:pivotX="160"
+		android:pivotY="160"
+		android:scaleX="0.42"
+		android:scaleY="0.42">
+		<path
+			android:name="ambient_ring"
+			android:pathData="M 160,59 C 215.781,59 261,104.219 261,160 C 261,215.781 215.781,261 160,261 C 104.219,261 59,215.781 59,160 C 59,104.219 104.219,59 160,59 Z"
+			android:strokeWidth="2.5"
+			android:strokeAlpha="0"
+			android:strokeColor="@color/splash_ambient_ring" />
+		<path
+			android:name="medallion_bg"
+			android:fillAlpha="0"
+			android:pathData="M 160,62 C 214.124,62 258,105.876 258,160 C 258,214.124 214.124,258 160,258 C 105.876,258 62,214.124 62,160 C 62,105.876 105.876,62 160,62 Z">
+			<aapt:attr name="android:fillColor">
+				<gradient
+					android:endX="230"
+					android:endY="230"
+					android:startColor="#1A1E30"
+					android:endColor="#0B0D14"
+					android:startX="90"
+					android:startY="90"
+					android:type="linear" />
+			</aapt:attr>
+		</path>
+	</group>
+	<group
+		android:name="halo_group"
+		android:pivotX="160"
+		android:pivotY="160"
+		android:rotation="-110">
+		<path
+			android:name="halo_ring"
+			android:pathData="M 160,71 C 209.153,71 249,110.847 249,160 C 249,209.153 209.153,249 160,249 C 110.847,249 71,209.153 71,160 C 71,110.847 110.847,71 160,71 Z"
+			android:strokeWidth="3"
+			android:strokeAlpha="0.42"
+			android:strokeColor="#F43F5E"
+			android:strokeLineCap="round"
+			android:trimPathEnd="0"
+			android:trimPathStart="0" />
+	</group>
+	<group android:name="monogram_clip">
+		<clip-path android:pathData="M 160,66 C 211.915,66 254,108.085 254,160 C 254,211.915 211.915,254 160,254 C 108.085,254 66,211.915 66,160 C 66,108.085 108.085,66 160,66 Z" />
+		<group
+			android:name="m_group"
+			android:pivotX="129"
+			android:pivotY="160"
+			android:scaleX="0.86"
+			android:scaleY="0.86"
+			android:translateX="-24"
+			android:translateY="16">
+			<path
+				android:name="m_path"
+				android:fillAlpha="0"
+				android:fillColor="#FFF1F2"
+				android:pathData="M 99.625,209 L 99.625,111 L 125,111 L 158.25,156.5 L 158.25,187.125 L 123.25,142.5 L 123.25,209 Z" />
+		</group>
+		<group
+			android:name="z_group"
+			android:pivotX="181"
+			android:pivotY="160"
+			android:scaleX="0.84"
+			android:scaleY="0.84"
+			android:translateX="26"
+			android:translateY="-16">
+			<path
+				android:name="z_path"
+				android:fillAlpha="0"
+				android:pathData="M 146.875,111 L 220.375,111 L 220.375,132 L 171.375,188 L 220.375,188 L 220.375,209 L 142.5,209 L 142.5,188 L 191.5,132 L 146.875,132 Z">
+				<aapt:attr name="android:fillColor">
+					<gradient
+						android:endColor="#E11D48"
+						android:endX="220"
+						android:endY="209"
+						android:startColor="#FB7185"
+						android:startX="145"
+						android:startY="111"
+						android:type="linear" />
+				</aapt:attr>
+			</path>
+		</group>
+		<path
+			android:name="slash_glint"
+			android:pathData="M 206,132 L 157,188"
+			android:strokeAlpha="0"
+			android:strokeColor="#FFE4E8"
+			android:strokeLineCap="round"
+			android:strokeWidth="4.5"
+			android:trimPathEnd="0.15"
+			android:trimPathStart="0" />
+	</group>
+</vector>
