@@ -78,6 +78,27 @@ class ChapterMatcherTest {
 		assertTrue(queries.contains("New Town Massage Bahasa Indonesia"))
 	}
 
+	@Test
+	fun matchesMultiTitleWithDifferentLeadingArticlesAndSplitsSearchQueries() {
+		val seed = manga("The Wealthy Girl", emptySet())
+		val komikindoMirror = manga("A Wealthy Girl, A Rich Lady", emptySet())
+		val unrelatedShort = manga("The Cat", emptySet())
+		val otherShort = manga("A Cat", emptySet())
+
+		assertTrue(ChapterMatcher.isLikelySameManga(seed, komikindoMirror))
+		assertFalse(ChapterMatcher.isLikelySameManga(unrelatedShort, otherShort))
+
+		val queries = ChapterMatcher.buildSearchQueries(
+			manga = seed,
+			extraTitles = listOf("부자 아가씨", "A Wealthy Girl, A Rich Lady"),
+		)
+		assertEquals("The Wealthy Girl", queries.first())
+		assertTrue(queries.contains("A Wealthy Girl"))
+		assertTrue(queries.contains("A Rich Lady"))
+		assertTrue(queries.indexOf("A Rich Lady") < queries.indexOf("부자 아가씨"))
+		assertTrue(queries.size <= 6)
+	}
+
 	private fun chapter(
 		id: Long,
 		number: Float,

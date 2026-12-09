@@ -17,8 +17,9 @@
 
 ---
 
-## Features (v2.5.2)
+## Features (v2.5.3)
 
+- **Dead-CDN Page Recovery & Multi-Tier Mirror Failover**: Automatically detects broken image hosts (HTTP 5xx/DNS errors), skips dead-CDN mirrors via live image reachability probes, matches multi-title and article-variant mirrors across enabled, disabled, and multilingual sources, and atomically swaps the full chapter page list when a mirror has a different slice count.
 - **Animated MangZenn Launch Transition**: Custom kinetic **MZ** crimson monogram splash animation paired with a zoom-through launch transition into the main library.
 
 - **Smart Reader Auto-Failover Mirror**: Automatically falls back to healthy alternative sources in your active preset or same language when chapter details, chapter lists, or page images fail to load inside the reader (including automatic suffix matching for localized titles), keeping your history anchored to a single entry.

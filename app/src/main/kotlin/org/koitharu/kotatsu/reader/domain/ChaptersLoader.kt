@@ -132,6 +132,18 @@ class ChaptersLoader @Inject constructor(
 		}
 	}
 
+	suspend fun replaceChapterPages(chapterId: Long, newPages: List<MangaPage>): Boolean {
+		if (newPages.isEmpty()) {
+			return false
+		}
+		val readerPages = newPages.mapIndexed { index, page ->
+			ReaderPage(page, index, chapterId)
+		}
+		return mutex.withLock {
+			chapterPages.replace(chapterId, readerPages)
+		}
+	}
+
 	fun peekChapter(chapterId: Long): MangaChapter? = chapters[chapterId]
 
 	fun hasPages(chapterId: Long): Boolean {

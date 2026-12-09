@@ -17,6 +17,9 @@ object ChapterMatcher {
 		RegexOption.IGNORE_CASE,
 	)
 	private val MULTI_SPACE_REGEX = Regex("""\s+""")
+	private val MULTI_TITLE_SPLIT_REGEX = Regex("""\s*[,;/|]\s*""")
+	private val LEADING_ARTICLE_REGEX = Regex("""^(?:the|a|an)\s+""", RegexOption.IGNORE_CASE)
+	private val LATIN_CHAR_REGEX = Regex("""[A-Za-z]""")
 	private val NON_ALNUM_REGEX = Regex("""[^\p{L}\p{N}]+""")
 	private val EXPLICIT_CHAPTER_REGEX = Regex(
 		"""(?:chapter|chap|ch|episode|ep|bab|bagian)\.?\s*#?\s*(\d+(?:[.,]\d+)?)""",
@@ -44,39 +47,82 @@ object ChapterMatcher {
 			.trim()
 	}
 
+	fun splitTitleSegments(raw: String?): List<String> {
+		if (raw.isNullOrBlank()) return emptyList()
+		return MULTI_TITLE_SPLIT_REGEX.split(raw)
+			.map { it.trim().replace(MULTI_SPACE_REGEX, " ") }
+			.filter { it.length >= 3 }
+	}
+
+	fun stripLeadingArticle(normalized: String): String? {
+		if (normalized.isEmpty()) return null
+		val stripped = LEADING_ARTICLE_REGEX.replaceFirst(normalized, "").trim()
+		return stripped.takeIf { it != normalized && it.length >= 5 }
+	}
+
 	fun canonicalTitleVariants(raw: String?): Set<String> {
 		if (raw.isNullOrBlank()) return emptySet()
 		return buildSet {
-			normalizeTitle(raw).takeIf { it.isNotEmpty() }?.let(::add)
-			normalizeTitle(stripEditionSuffixes(raw)).takeIf { it.isNotEmpty() }?.let(::add)
+			fun addVariants(source: String) {
+				val base = normalizeTitle(source)
+				if (base.isNotEmpty()) {
+					add(base)
+					stripLeadingArticle(base)?.let(::add)
+				}
+				val stripped = normalizeTitle(stripEditionSuffixes(source))
+				if (stripped.isNotEmpty()) {
+					add(stripped)
+					stripLeadingArticle(stripped)?.let(::add)
+				}
+			}
+			addVariants(raw)
+			splitTitleSegments(raw).forEach(::addVariants)
 		}
 	}
 
-	fun buildSearchQueries(manga: Manga): List<String> {
+	fun buildSearchQueries(
+		manga: Manga,
+		extraTitles: Collection<String> = emptyList(),
+	): List<String> {
 		val seen = HashSet<String>()
-		val queries = ArrayList<String>(4)
+		val latinQueries = ArrayList<String>(6)
+		val nonLatinQueries = ArrayList<String>(4)
 		fun addUnique(candidate: String?) {
 			val cleaned = candidate?.trim()?.replace(MULTI_SPACE_REGEX, " ").orEmpty()
 			if (cleaned.length >= 2 && seen.add(cleaned.lowercase(Locale.ROOT))) {
-				queries += cleaned
+				if (LATIN_CHAR_REGEX.containsMatchIn(cleaned)) {
+					latinQueries += cleaned
+				} else {
+					nonLatinQueries += cleaned
+				}
 			}
 		}
-		val strippedMain = stripEditionSuffixes(manga.title)
-		if (strippedMain.length >= 3) {
-			addUnique(strippedMain)
-		}
-		addUnique(manga.title)
-		val firstAlt = manga.altTitles.firstOrNull {
-			it.isNotBlank() && !it.equals(manga.title, ignoreCase = true)
-		}
-		if (firstAlt != null) {
-			val strippedAlt = stripEditionSuffixes(firstAlt)
-			if (strippedAlt.length >= 3) {
-				addUnique(strippedAlt)
+		fun addTitleAndSegments(raw: String) {
+			val stripped = stripEditionSuffixes(raw)
+			if (stripped.length >= 3) {
+				addUnique(stripped)
 			}
-			addUnique(firstAlt)
+			addUnique(raw)
+			for (segment in splitTitleSegments(raw)) {
+				val strippedSegment = stripEditionSuffixes(segment)
+				if (strippedSegment.length >= 3) {
+					addUnique(strippedSegment)
+				}
+				addUnique(segment)
+			}
 		}
-		return queries
+		addTitleAndSegments(manga.title)
+		for (alt in manga.altTitles) {
+			if (alt.isNotBlank() && !alt.equals(manga.title, ignoreCase = true)) {
+				addTitleAndSegments(alt)
+			}
+		}
+		for (extra in extraTitles) {
+			if (extra.isNotBlank()) {
+				addTitleAndSegments(extra)
+			}
+		}
+		return (latinQueries + nonLatinQueries).take(MAX_SEARCH_QUERIES)
 	}
 
 	fun isLikelySameManga(seed: Manga, candidate: Manga): Boolean {
@@ -172,4 +218,6 @@ object ChapterMatcher {
 
 		return null
 	}
+
+	private const val MAX_SEARCH_QUERIES = 6
 }

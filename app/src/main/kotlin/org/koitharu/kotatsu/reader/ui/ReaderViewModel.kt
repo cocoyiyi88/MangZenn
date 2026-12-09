@@ -31,6 +31,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.plus
+import org.jsoup.HttpStatusException
 import org.koitharu.kotatsu.R
 import org.koitharu.kotatsu.core.model.MangaHistory
 import org.koitharu.kotatsu.bookmarks.domain.Bookmark
@@ -150,21 +151,30 @@ class ReaderViewModel @Inject constructor(
                 null
             }
         }
-        pageLoader.fallbackPageResolver = { failedPage, _ ->
+        pageLoader.fallbackPageResolver = { failedPage, error ->
             val primaryManga = getMangaOrNull()
             val readerPage = content.value.pages.firstOrNull { it.id == failedPage.id }
             val chapter = readerPage?.let { chaptersLoader.peekChapter(it.chapterId) }
             if (primaryManga != null && readerPage != null && chapter != null) {
-                mirrorResolver.resolvePageFallback(
+                val failedUrl = (error as? HttpStatusException)?.url ?: failedPage.url
+                mirrorResolver.recordFailedPage(failedPage, failedUrl)
+                val resolved = mirrorResolver.resolveChapterPages(
                     primaryManga = primaryManga,
                     chapter = chapter,
-                    failedPage = failedPage,
-                    pageIndex = readerPage.index,
-                )?.also { res ->
-                    if (res.isFirstSwitchToSource) {
-                        onMirrorFallback.call(res.mirrorSource)
+                    excludeSource = failedPage.source,
+                )
+                if (resolved != null) {
+                    if (chaptersLoader.replaceChapterPages(chapter.id, resolved.pages)) {
+                        publishPages(null)
+                        notifyStateChanged()
                     }
-                }?.page
+                    if (resolved.isFirstSwitchToSource) {
+                        onMirrorFallback.call(resolved.mirrorSource)
+                    }
+                    resolved.pages.getOrNull(readerPage.index) ?: resolved.pages.lastOrNull()
+                } else {
+                    null
+                }
             } else {
                 null
             }

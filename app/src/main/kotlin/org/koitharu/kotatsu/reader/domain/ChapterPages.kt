@@ -57,6 +57,36 @@ class ChapterPages private constructor(private val pages: ArrayDeque<ReaderPage>
 	}
 
 	@Synchronized
+	fun replace(id: Long, newPages: List<ReaderPage>): Boolean {
+		if (newPages.isEmpty()) {
+			return false
+		}
+		val oldRange = indices[id] ?: return false
+		val oldCount = oldRange.last - oldRange.first + 1
+		val delta = newPages.size - oldCount
+		val tail = if (oldRange.last + 1 < pages.size) {
+			pages.subList(oldRange.last + 1, pages.size).toList()
+		} else {
+			emptyList()
+		}
+		while (pages.size > oldRange.first) {
+			pages.removeLast()
+		}
+		pages.addAll(newPages)
+		pages.addAll(tail)
+		for (i in 0 until indices.size()) {
+			val key = indices.keyAt(i)
+			val range = indices.valueAt(i)
+			if (key == id) {
+				indices.setValueAt(i, oldRange.first until (oldRange.first + newPages.size))
+			} else if (range.first > oldRange.last) {
+				indices.setValueAt(i, range + delta)
+			}
+		}
+		return true
+	}
+
+	@Synchronized
 	fun clear() {
 		indices.clear()
 		pages.clear()

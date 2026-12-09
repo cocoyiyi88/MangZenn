@@ -427,11 +427,13 @@ class PageLoader @Inject constructor(
 				loadPageAttempt(page, progress, isPrefetch, skipCache)
 			}
 		}
-		return try {
-			if (page.source.isOniSaga()) {
+		var currentPage = page
+		var lastError: Throwable
+		try {
+			return if (currentPage.source.isOniSaga()) {
 				oniSagaSemaphore.withPermit { load() }
 			} else {
-				slots.withSlot(page.id, load)
+				slots.withSlot(currentPage.id, load)
 			}
 		} catch (e: CancellationException) {
 			throw e
@@ -439,16 +441,30 @@ class PageLoader @Inject constructor(
 			if (e is AuthRequiredException || e is InteractiveActionRequiredException) {
 				throw e
 			}
-			val fallbackPage = fallbackPageResolver?.invoke(page, e)
-				?.takeIf { it.id != page.id || it.source.name != page.source.name }
-				?: throw e
-			captchaAutoResolveCoordinator.runWithVerification(
-				source = fallbackPage.source,
-				mayStartVerification = !isPrefetch,
-			) {
-				loadPageAttempt(fallbackPage, progress, isPrefetch, skipCache = false)
+			lastError = e
+		}
+		repeat(MAX_PAGE_FALLBACK_ATTEMPTS) {
+			val fallbackPage = fallbackPageResolver?.invoke(currentPage, lastError)
+				?.takeIf { it.id != currentPage.id || it.source.name != currentPage.source.name }
+				?: throw lastError
+			try {
+				return captchaAutoResolveCoordinator.runWithVerification(
+					source = fallbackPage.source,
+					mayStartVerification = !isPrefetch,
+				) {
+					loadPageAttempt(fallbackPage, progress, isPrefetch, skipCache = false)
+				}
+			} catch (e: CancellationException) {
+				throw e
+			} catch (e: Throwable) {
+				if (e is AuthRequiredException || e is InteractiveActionRequiredException) {
+					throw e
+				}
+				currentPage = fallbackPage
+				lastError = e
 			}
 		}
+		throw lastError
 	}
 
 	private suspend fun loadPageAttempt(
@@ -533,6 +549,7 @@ class PageLoader @Inject constructor(
 		private const val PREFETCH_LIMIT_DEFAULT = 6
 		private const val ONISAGA_PREFETCH_LIMIT = 5
 		private const val PREFETCH_MIN_RAM_MB = 80L
+		private const val MAX_PAGE_FALLBACK_ATTEMPTS = 2
 
 		/** No address starts like this, so the first frame of a page is never taken for the page. */
 		private const val STILL_KEY_PREFIX = "still:"

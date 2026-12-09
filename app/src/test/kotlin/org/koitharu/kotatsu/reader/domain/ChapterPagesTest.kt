@@ -1,6 +1,7 @@
 package org.koitharu.kotatsu.reader.domain
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.koitharu.kotatsu.core.model.TestMangaSource
@@ -66,6 +67,56 @@ class ChapterPagesTest {
 		assertTrue(subList.all { it.chapterId == 2L })
 		assertEquals(subList.size, pages.size(2L))
 	}
+
+	@Test
+	fun replaceShrinksAndGrowsMiddleChapterWhileKeepingNeighborRangesIntact() {
+		val pages = ChapterPages()
+		pages.addLast(100L, makePages(chapterId = 100L, count = 10, idOffset = 1_000L))
+		pages.addLast(200L, makePages(chapterId = 200L, count = 16, idOffset = 2_000L))
+		pages.addLast(300L, makePages(chapterId = 300L, count = 8, idOffset = 3_000L))
+
+		assertEquals(34, pages.size)
+		assertEquals(16, pages.size(200L))
+
+		val shrunk = makePages(chapterId = 200L, count = 14, idOffset = 20_000L)
+		assertTrue(pages.replace(200L, shrunk))
+		assertEquals(32, pages.size)
+		assertEquals(10, pages.size(100L))
+		assertEquals(14, pages.size(200L))
+		assertEquals(8, pages.size(300L))
+		assertEquals(1_000L, pages.subList(100L).first().id)
+		assertEquals(20_000L, pages.subList(200L).first().id)
+		assertEquals(20_013L, pages.subList(200L).last().id)
+		assertEquals(3_000L, pages.subList(300L).first().id)
+		assertEquals(3_007L, pages.subList(300L).last().id)
+
+		val grown = makePages(chapterId = 200L, count = 122, idOffset = 200_000L)
+		assertTrue(pages.replace(200L, grown))
+		assertEquals(140, pages.size)
+		assertEquals(10, pages.size(100L))
+		assertEquals(122, pages.size(200L))
+		assertEquals(8, pages.size(300L))
+		assertEquals(1_009L, pages.subList(100L).last().id)
+		assertEquals(200_000L, pages.subList(200L).first().id)
+		assertEquals(200_121L, pages.subList(200L).last().id)
+		assertEquals(3_000L, pages.subList(300L).first().id)
+		assertEquals(3_007L, pages.subList(300L).last().id)
+
+		assertFalse(pages.replace(999L, shrunk))
+		assertFalse(pages.replace(200L, emptyList()))
+	}
+
+	private fun makePages(chapterId: Long, count: Int, idOffset: Long): List<ReaderPage> =
+		List(count) { index ->
+			ReaderPage(
+				id = idOffset + index,
+				url = "https://mirror.example/ch/$chapterId/$index.webp",
+				preview = null,
+				chapterId = chapterId,
+				index = index,
+				source = TestMangaSource,
+			)
+		}
 
 	private fun page(chapterId: Long) = ReaderPage(
 		id = Random.nextLong(),
