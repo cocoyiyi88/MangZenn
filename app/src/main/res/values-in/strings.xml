@@ -948,4 +948,30 @@
     <string name="stats_persona_marathon">Pelari Maraton</string>
     <string name="stats_persona_genre_explorer">Penjelajah Genre</string>
     <string name="stats_persona_casual">Pembaca Konsisten</string>
+    <string name="translate_screen">Terjemahkan layar</string>
+    <string name="translate_screen_loading">Menerjemahkan…</string>
+    <string name="translate_no_text">Tidak ada balon dialog terdeteksi di layar</string>
+    <string name="translate_failed">Gagal menerjemahkan. Periksa koneksi internet.</string>
+    <string name="translate_hidden_peek">Terjemahan disembunyikan. Ketuk ikon untuk menampilkan lagi.</string>
+    <string name="translate_detail_title">Detail terjemahan balon</string>
+    <string name="translate_original_label">Teks asli</string>
+    <string name="translate_result_label">Terjemahan</string>
+    <string name="translate_active_hint">%1$d balon diterjemahkan (ketuk balon untuk detail, tahan untuk intip asli)</string>
+    <string name="reader_translate_category">Terjemahan Balon (Hybrid)</string>
+    <string name="reader_translate_button">Tombol cepat Terjemahkan layar</string>
+    <string name="reader_translate_button_summary">Tampilkan tombol cepat di reader untuk menerjemahkan balon dialog yang terlihat di layar</string>
+    <string name="reader_translate_script">Aksara OCR sumber</string>
+    <string name="reader_translate_target">Bahasa tujuan</string>
+    <string name="reader_translate_filter_sfx">Abaikan teks efek suara (SFX)</string>
+    <string name="reader_translate_filter_sfx_summary">Lewati teks miring dan huruf tunggal acak di luar balon dialog</string>
+    <string-array name="translate_scripts">
+        <item>Otomatis (EN / JP / KR)</item>
+        <item>Latin (English)</item>
+        <item>Jepang (Vertikal &amp; Horizontal)</item>
+        <item>Korea (Hangul)</item>
+    </string-array>
+    <string-array name="translate_targets">
+        <item>Bahasa Indonesia</item>
+        <item>English</item>
+    </string-array>
 </resources>

@@ -102,6 +102,7 @@ class ReaderConfigSheet :
         binding.checkableGroup.addOnButtonCheckedListener(this)
         binding.buttonSavePage.setOnClickListener(this)
         binding.buttonSnapshot.setOnClickListener(this)
+        binding.buttonTranslate.setOnClickListener(this)
         binding.buttonScreenRotate.setOnClickListener(this)
         binding.buttonSettings.setOnClickListener(this)
         binding.buttonImageServer.setOnClickListener(this)
@@ -156,6 +157,11 @@ class ReaderConfigSheet :
 
             R.id.button_snapshot -> {
                 findParentCallback(Callback::class.java)?.onSnapshotClick() ?: return
+                dismissAllowingStateLoss()
+            }
+
+            R.id.button_translate -> {
+                findParentCallback(Callback::class.java)?.onTranslateClick() ?: return
                 dismissAllowingStateLoss()
             }
 
@@ -291,6 +297,8 @@ class ReaderConfigSheet :
         fun onSavePageClick()
 
         fun onSnapshotClick()
+
+        fun onTranslateClick()
 
         fun onScrollTimerClick(isLongClick: Boolean)
 

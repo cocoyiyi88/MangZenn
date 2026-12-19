@@ -79,4 +79,14 @@
 		<item>4</item>
 		<item>1</item>
 	</string-array>
+	<string-array name="values_translate_scripts" translatable="false">
+		<item>auto</item>
+		<item>latin</item>
+		<item>ja</item>
+		<item>ko</item>
+	</string-array>
+	<string-array name="values_translate_targets" translatable="false">
+		<item>id</item>
+		<item>en</item>
+	</string-array>
 </resources>

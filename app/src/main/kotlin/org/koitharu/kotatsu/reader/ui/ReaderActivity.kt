@@ -1,6 +1,9 @@
 package org.koitharu.kotatsu.reader.ui
 
 import android.app.assist.AssistContent
+import android.content.ClipData
+import android.content.ClipboardManager
+import android.content.Context
 import android.content.DialogInterface
 import android.content.Intent
 import android.content.res.Configuration
@@ -82,12 +85,18 @@ import org.koitharu.kotatsu.core.util.ext.toUriOrNull
 import org.koitharu.kotatsu.core.util.ext.zipWithPrevious
 import org.koitharu.kotatsu.databinding.ActivityReaderBinding
 import org.koitharu.kotatsu.details.ui.pager.pages.PagesSavedObserver
+import org.koitharu.kotatsu.core.model.getLocale
 import org.koitharu.kotatsu.core.model.getTitle
 import org.koitharu.kotatsu.parsers.model.MangaChapter
 import org.koitharu.kotatsu.reader.data.TapGridSettings
 import org.koitharu.kotatsu.reader.domain.TapGridArea
 import org.koitharu.kotatsu.reader.domain.erase.ImageHider
 import org.koitharu.kotatsu.reader.domain.indexOfPosition
+import org.koitharu.kotatsu.reader.domain.translate.BubbleOcrEngine
+import org.koitharu.kotatsu.reader.domain.translate.HybridTranslator
+import org.koitharu.kotatsu.reader.domain.translate.SpeechBubbleBlock
+import org.koitharu.kotatsu.reader.domain.translate.TranslateSourceScript
+import org.koitharu.kotatsu.reader.domain.translate.TranslateTargetLang
 import org.koitharu.kotatsu.reader.ui.config.ReaderConfigSheet
 import org.koitharu.kotatsu.reader.ui.erase.EraseController
 import org.koitharu.kotatsu.reader.ui.erase.ErasePageTarget
@@ -129,6 +138,12 @@ class ReaderActivity :
     lateinit var snapshotHelper: SnapshotHelper
 
     @Inject
+    lateinit var bubbleOcrEngine: BubbleOcrEngine
+
+    @Inject
+    lateinit var hybridTranslator: HybridTranslator
+
+    @Inject
     lateinit var scrollTimerFactory: ScrollTimer.Factory
 
     @Inject
@@ -153,6 +168,11 @@ class ReaderActivity :
     private lateinit var einkFlashView: View
     private var eInkFlashCounter = 0
     private var isCapturingSnapshot = false
+    private var isTranslatingScreen = false
+    private var translateDownX = 0f
+    private var translateDownY = 0f
+    private var translateDismissArmed = false
+    private var translateJob: kotlinx.coroutines.Job? = null
 
     // Tracks whether the foldable device is in an unfolded state (half-opened or flat)
     private var isFoldUnfolded: Boolean = false
@@ -181,6 +201,12 @@ class ReaderActivity :
         viewBinding.actionsView.listener = this
         viewBinding.buttonTimer?.setOnClickListener(this)
         viewBinding.buttonSnapshot?.setOnClickListener(this)
+        viewBinding.buttonTranslate?.setOnClickListener(this)
+        viewBinding.buttonTranslate?.setOnLongClickListener {
+            clearTranslationOverlay()
+            true
+        }
+        viewBinding.translationOverlay.onBubbleTapListener = ::showBubbleTranslationDialog
         idlingDetector.bindToLifecycle(this)
         screenOrientationHelper.applySettings()
         viewModel.isBookmarkAdded.observe(this) { viewBinding.actionsView.isBookmarkAdded = it }
@@ -255,6 +281,8 @@ class ReaderActivity :
         }
         settings.observeAsFlow(AppSettings.KEY_READER_SNAPSHOT_BUTTON) { isReaderSnapshotButtonEnabled }
             .observe(this) { updateSnapshotButton() }
+        settings.observeAsFlow(AppSettings.KEY_READER_TRANSLATE_BUTTON) { isReaderTranslateButtonEnabled }
+            .observe(this) { updateTranslateButton() }
         addMenuProvider(ReaderMenuProvider(viewModel) { router.openHiddenImages() })
 
         observeWindowLayout()
@@ -286,6 +314,12 @@ class ReaderActivity :
         viewModel.onStop()
     }
 
+    override fun onDestroy() {
+        translateJob?.cancel()
+        bubbleOcrEngine.close()
+        super.onDestroy()
+    }
+
     override fun onProvideAssistContent(outContent: AssistContent) {
         super.onProvideAssistContent(outContent)
         viewModel.getMangaOrNull()?.publicUrl?.toUriOrNull()?.let { outContent.webUri = it }
@@ -314,6 +348,7 @@ class ReaderActivity :
         when (v.id) {
             R.id.button_timer -> onScrollTimerClick(isLongClick = false)
             R.id.button_snapshot -> onSnapshotClick()
+            R.id.button_translate -> onTranslateButtonTap()
         }
     }
 
@@ -377,6 +412,7 @@ class ReaderActivity :
             viewBinding.toastView.hide()
         }
         updateSnapshotButton()
+        updateTranslateButton()
         invalidateOptionsMenu()
     }
 
@@ -413,6 +449,25 @@ class ReaderActivity :
             EraseController.TouchResult.TO_OVERLAY -> return super.dispatchTouchEvent(ev)
         }
         touchHelper.dispatchTouchEvent(ev)
+        if (viewBinding.translationOverlay.isVisible) {
+            when (ev.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    translateDownX = ev.rawX
+                    translateDownY = ev.rawY
+                    translateDismissArmed = true
+                }
+                MotionEvent.ACTION_MOVE -> if (translateDismissArmed) {
+                    val dx = kotlin.math.abs(ev.rawX - translateDownX)
+                    val dy = kotlin.math.abs(ev.rawY - translateDownY)
+                    val dismissSlop = 28f * resources.displayMetrics.density
+                    if (dx > dismissSlop || dy > dismissSlop) {
+                        translateDismissArmed = false
+                        clearTranslationOverlay()
+                    }
+                }
+                MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> translateDismissArmed = false
+            }
+        }
         if (!viewBinding.timerControl.hasGlobalPoint(ev.rawX.toInt(), ev.rawY.toInt())) {
             scrollTimer.onTouchEvent(ev)
         }
@@ -498,6 +553,7 @@ class ReaderActivity :
             viewBinding.infoBar.isTimeVisible = isFullscreen
             updateScrollTimerButton()
             updateSnapshotButton()
+            updateTranslateButton()
             systemUiController.setSystemUiVisible(isUiVisible || !isFullscreen)
             viewBinding.root.requestApplyInsets()
         }
@@ -598,6 +654,147 @@ class ReaderActivity :
     }
 
     override fun onSnapshotClick() {
+        captureViewportBitmap(
+            includeTranslationOverlay = false,
+            onCaptured = { bitmap ->
+                showSnapshotFlash()
+                saveCapturedBitmap(bitmap)
+            },
+        )
+    }
+
+    override fun onTranslateClick() {
+        if (isTranslatingScreen) {
+            return
+        }
+        captureViewportBitmap(
+            includeTranslationOverlay = false,
+            onCaptured = { bitmap ->
+                runHybridTranslation(bitmap)
+            },
+        )
+    }
+
+    private fun onTranslateButtonTap() {
+        val overlay = viewBinding.translationOverlay
+        if (overlay.hasBubbles()) {
+            val nextShown = !overlay.isVisible
+            overlay.setOverlayShown(nextShown)
+            updateTranslateButton()
+            if (!nextShown) {
+                Snackbar.make(viewBinding.container, R.string.translate_hidden_peek, Snackbar.LENGTH_SHORT)
+                    .setAnchorView(viewBinding.toolbarDocked)
+                    .show()
+            }
+            return
+        }
+        onTranslateClick()
+    }
+
+    private fun clearTranslationOverlay() {
+        translateJob?.cancel()
+        translateJob = null
+        if (viewBinding.translationOverlay.hasBubbles() || viewBinding.translationOverlay.isVisible) {
+            viewBinding.translationOverlay.clear()
+            updateTranslateButton()
+        }
+    }
+
+    private fun runHybridTranslation(bitmap: Bitmap) {
+        if (isDestroyed || isFinishing) {
+            bitmap.recycle()
+            return
+        }
+        isTranslatingScreen = true
+        updateTranslateButton()
+        viewBinding.toastView.show(R.string.translate_screen_loading)
+        val manga = viewModel.getMangaOrNull()
+        val preferredScript = TranslateSourceScript.fromPref(settings.readerTranslateScript)
+        val targetLang = TranslateTargetLang.fromPref(settings.readerTranslateTargetLang)
+        val filterSfx = settings.isReaderTranslateFilterSfxEnabled
+        val scriptHint = HybridTranslator.detectScriptHint(
+            preferred = preferredScript,
+            sourceLocale = manga?.source?.getLocale(),
+            mangaTitle = manga?.title,
+        )
+        translateJob?.cancel()
+        translateJob = lifecycleScope.launch {
+            try {
+                val (detectedScript, bubbles) = bubbleOcrEngine.detectBubbles(
+                    bitmap = bitmap,
+                    script = if (preferredScript == TranslateSourceScript.AUTO) scriptHint else preferredScript,
+                    filterSfx = filterSfx,
+                )
+                if (bubbles.isEmpty()) {
+                    if (!isDestroyed && !isFinishing) {
+                        Snackbar.make(viewBinding.container, R.string.translate_no_text, Snackbar.LENGTH_SHORT)
+                            .setAnchorView(viewBinding.toolbarDocked)
+                            .show()
+                    }
+                    return@launch
+                }
+                val translated = hybridTranslator.translateBlocks(
+                    blocks = bubbles,
+                    sourceLang = detectedScript.langCode,
+                    targetLang = targetLang.code,
+                )
+                if (!isDestroyed && !isFinishing) {
+                    viewBinding.translationOverlay.setBubbles(translated)
+                    updateTranslateButton()
+                    Snackbar.make(
+                        viewBinding.container,
+                        getString(R.string.translate_active_hint, translated.size),
+                        Snackbar.LENGTH_SHORT,
+                    ).setAnchorView(viewBinding.toolbarDocked).show()
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Throwable) {
+                if (!isDestroyed && !isFinishing) {
+                    Snackbar.make(viewBinding.container, R.string.translate_failed, Snackbar.LENGTH_SHORT)
+                        .setAnchorView(viewBinding.toolbarDocked)
+                        .show()
+                }
+            } finally {
+                bitmap.recycle()
+                isTranslatingScreen = false
+                if (!isDestroyed && !isFinishing) {
+                    viewBinding.toastView.hide()
+                    updateTranslateButton()
+                }
+            }
+        }
+    }
+
+    private fun showBubbleTranslationDialog(block: SpeechBubbleBlock) {
+        val translated = block.translatedText?.takeIf { it.isNotBlank() } ?: block.sourceText
+        val message = buildString {
+            append(getString(R.string.translate_result_label))
+            append(":\n")
+            append(translated)
+            append("\n\n")
+            append(getString(R.string.translate_original_label))
+            append(":\n")
+            append(block.sourceText)
+        }
+        buildAlertDialog(this, isCentered = true) {
+            setTitle(R.string.translate_detail_title)
+            setMessage(message)
+            setPositiveButton(android.R.string.ok, null)
+            setNeutralButton(R.string.share) { _, _ ->
+                startActivity(ShareHelper(this@ReaderActivity).getShareTextIntent(translated))
+            }
+            setNegativeButton(android.R.string.copy) { _, _ ->
+                val clipboard = getSystemService(Context.CLIPBOARD_SERVICE) as? ClipboardManager
+                clipboard?.setPrimaryClip(ClipData.newPlainText(getString(R.string.translate_result_label), translated))
+            }
+        }.show()
+    }
+
+    private fun captureViewportBitmap(
+        includeTranslationOverlay: Boolean,
+        onCaptured: (Bitmap) -> Unit,
+    ) {
         if (isCapturingSnapshot || !isReaderResumed()) {
             return
         }
@@ -617,7 +814,7 @@ class ReaderActivity :
         val savedVisibilities = ArrayList<Pair<View, Int>>(root.childCount)
         for (i in 0 until root.childCount) {
             val child = root.getChildAt(i)
-            if (child === container) {
+            if (child === container || (includeTranslationOverlay && child === viewBinding.translationOverlay)) {
                 continue
             }
             child.animate().cancel()
@@ -633,13 +830,13 @@ class ReaderActivity :
             for ((view, prev) in savedVisibilities) {
                 view.visibility = prev
             }
+            isCapturingSnapshot = false
         }
         root.invalidate()
         container.invalidate()
         awaitNextCleanFrame(root) {
             if (isDestroyed || isFinishing || container.width <= 0 || container.height <= 0) {
                 restoreOverlays()
-                isCapturingSnapshot = false
                 return@awaitNextCleanFrame
             }
             val bitmap = Bitmap.createBitmap(container.width, container.height, Bitmap.Config.ARGB_8888)
@@ -657,8 +854,7 @@ class ReaderActivity :
                                 Canvas(bitmap).also { container.draw(it) }
                             }
                             restoreOverlays()
-                            showSnapshotFlash()
-                            saveCapturedBitmap(bitmap)
+                            onCaptured(bitmap)
                         },
                         Handler(Looper.getMainLooper()),
                     )
@@ -669,14 +865,12 @@ class ReaderActivity :
                 if (!captured) {
                     Canvas(bitmap).also { container.draw(it) }
                     restoreOverlays()
-                    showSnapshotFlash()
-                    saveCapturedBitmap(bitmap)
+                    onCaptured(bitmap)
                 }
             } else {
                 Canvas(bitmap).also { container.draw(it) }
                 restoreOverlays()
-                showSnapshotFlash()
-                saveCapturedBitmap(bitmap)
+                onCaptured(bitmap)
             }
         }
     }
@@ -750,7 +944,6 @@ class ReaderActivity :
                 }
             } finally {
                 bitmap.recycle()
-                isCapturingSnapshot = false
             }
         }
     }
@@ -881,6 +1074,9 @@ class ReaderActivity :
             viewBinding.toastView.showTemporary(chapterTitle, TOAST_DURATION)
         }
         flashOnPageChanged(previous, uiState)
+        if (previous != null && (previous.chapter.id != uiState.chapter.id || previous.currentPage != uiState.currentPage)) {
+            clearTranslationOverlay()
+        }
         if (uiState.isSliderAvailable()) {
             viewBinding.actionsView.setSliderValue(
                 value = uiState.currentPage,
@@ -954,6 +1150,32 @@ class ReaderActivity :
             }
             button.isVisible = isVisible
         }
+        updateTranslateButton()
+    }
+
+    private fun updateTranslateButton() {
+        if (isCapturingSnapshot) {
+            return
+        }
+        val button = viewBinding.buttonTranslate ?: return
+        val isVisible = settings.isReaderTranslateButtonEnabled
+            && !viewBinding.appbarTop.isVisible
+            && !viewBinding.layoutLoading.isVisible
+            && !viewBinding.eraseOverlay.isVisible
+            && !viewBinding.eraseTutorial.isVisible
+        if (button.isVisible != isVisible) {
+            if (isAnimationsEnabled) {
+                TransitionManager.beginDelayedTransition(viewBinding.root, Fade().addTarget(button))
+            }
+            button.isVisible = isVisible
+        }
+        val isOverlayShown = viewBinding.translationOverlay.isVisible
+        button.alpha = when {
+            isTranslatingScreen -> 0.5f
+            isOverlayShown -> 1f
+            else -> 0.78f
+        }
+        button.isEnabled = !isTranslatingScreen
     }
 
     private fun updateScrollTimerButton() {

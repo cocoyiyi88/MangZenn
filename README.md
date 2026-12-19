@@ -17,8 +17,9 @@
 
 ---
 
-## Features (v2.5.3)
+## Features (v2.6.0)
 
+- **Hybrid On-Screen Bubble Translation (OCR + Translate Overlay)**: On-device ML Kit text recognition (Latin, Japanese, Korean via unbundled Play Services models to keep the APK lightweight) paired with fast cloud translation and automatic speech-bubble color sampling, rounded pill overlays, auto-fit typography, tap-for-detail dialog, and instant peek-original toggle.
 - **Dead-CDN Page Recovery & Multi-Tier Mirror Failover**: Automatically detects broken image hosts (HTTP 5xx/DNS errors), skips dead-CDN mirrors via live image reachability probes, matches multi-title and article-variant mirrors across enabled, disabled, and multilingual sources, and atomically swaps the full chapter page list when a mirror has a different slice count.
 - **Animated MangZenn Launch Transition**: Custom kinetic **MZ** crimson monogram splash animation paired with a zoom-through launch transition into the main library.
 

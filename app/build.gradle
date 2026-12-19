@@ -54,8 +54,8 @@ android {
 		applicationId 'com.cocoyiyi88.mangzenn'
 		minSdk = 23
 		targetSdk = 37
-		versionCode = 2503
-        versionName = '2.5.3'
+		versionCode = 2600
+        versionName = '2.6.0'
 		generatedDensities = []
 		ndk {
 			// ARM only. x86 and x86_64 devices - Intel Chromebooks, emulators, BlueStacks - run these
@@ -275,6 +275,9 @@ dependencies {
 	implementation libs.androidx.preference
 	implementation libs.androidx.biometric
 	implementation libs.material
+	implementation libs.mlkit.text.recognition
+	implementation libs.mlkit.text.recognition.japanese
+	implementation libs.mlkit.text.recognition.korean
 	implementation libs.androidx.lifecycle.common.java8
 	implementation libs.androidx.webkit
 

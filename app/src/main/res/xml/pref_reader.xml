@@ -190,6 +190,42 @@
 
 	</PreferenceCategory>
 
+	<PreferenceCategory android:title="@string/reader_translate_category">
+
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_translate"
+			android:key="reader_translate_button"
+			android:summary="@string/reader_translate_button_summary"
+			android:title="@string/reader_translate_button" />
+
+		<ListPreference
+			android:defaultValue="auto"
+			android:entries="@array/translate_scripts"
+			android:entryValues="@array/values_translate_scripts"
+			android:icon="@drawable/ic_auto_fix"
+			android:key="reader_translate_script"
+			android:title="@string/reader_translate_script"
+			app:useSimpleSummaryProvider="true" />
+
+		<ListPreference
+			android:defaultValue="id"
+			android:entries="@array/translate_targets"
+			android:entryValues="@array/values_translate_targets"
+			android:icon="@drawable/ic_translate"
+			android:key="reader_translate_target"
+			android:title="@string/reader_translate_target"
+			app:useSimpleSummaryProvider="true" />
+
+		<SwitchPreferenceCompat
+			android:defaultValue="true"
+			android:icon="@drawable/ic_filter_menu"
+			android:key="reader_translate_filter_sfx"
+			android:summary="@string/reader_translate_filter_sfx_summary"
+			android:title="@string/reader_translate_filter_sfx" />
+
+	</PreferenceCategory>
+
 	<PreferenceCategory android:title="@string/hidden_images">
 
 		<SwitchPreferenceCompat
